@@ -1,3 +1,13 @@
+# 2026-12-27 | Tide Court (2B)
+
+One 52-stud garden court with four uses of Solace. Studio Edit and solo Play tested.
+Shared vertices and fixed-size meshes resolved the initial client memory failure.
+Final run restored 58 mesh parts, 111,242 unique triangles, 140,270 with instances.
+36 walkway raycasts passed. Avatar spawned and walked. 180 client frames at 1072x636
+averaged 59.99 FPS with a 17.78 ms p95. No mobile or multiplayer test. The pre-existing
+ContentId 203785492 warning remains. Rojo build, seven source comparisons and 29 checks passed.
+Captures in review/. Await visual approval. No uploads, purchases or new modes.
+
 # 2026-12-27 | Solace lamp (2A)
 
 Blender 5.2 source and GLB imported into Studio Edit through the local mesh bridge.

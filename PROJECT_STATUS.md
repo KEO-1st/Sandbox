@@ -1,4 +1,4 @@
-# Sandbox | Milestone 2A
+# Sandbox | Milestone 2 | Visual approval pending
 
 Work only in this repository on branch `sandbox`. Private origin is KEO-1st/Sandbox.
 From this directory, build with `rojo build -o Sandbox.rbxlx` when Studio is closed.
@@ -33,4 +33,15 @@ It replaces its own preview and adjusts the camera and lighting. Use a fresh gen
 place for review. Object-backed meshes are session previews, not a published asset.
 Keep availability disabled with localModel and localThumbnail until a private Roblox
 import and thumbnail are approved. Replace both local fields with real asset IDs then.
-Cost 10 is provisional. Next is a small island sample. Parkour remains first playable.
+Cost 10 is provisional. Parkour remains first playable.
+
+## Tide Court
+
+Run `node tools/preview.mjs --terrace` from this folder with Sandbox.rbxlx in Edit.
+This builds the full review scene from both GLBs. Use solo Play after import.
+The generated Studio-only SandboxReview script reconstructs fixed-size client
+meshes because local EditableMesh content does not replicate. Review data is
+outside src. Discard the generated place changes after review and reimport next time.
+Run tests/Review.luau on the Studio client for geometry, walkway and timing checks.
+Rebuild the section GLB with Blender in factory startup using -b -P art/terrace.py.
+Fountain and clouds are static. Visual approval precedes expansion or publication.
