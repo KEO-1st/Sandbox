@@ -1,3 +1,10 @@
+# 2026-12-27 | Solace lamp (2A)
+
+Blender 5.2 source and GLB imported into Studio Edit through the local mesh bridge.
+Five material batches, 9,676 triangles, no collision, one light, 9.525 studs tall.
+Validated local-only catalogue records, 29 checks, seven synced scripts and Rojo build.
+Local visual review only. No Roblox upload or device benchmark.
+
 # 2026-12-27 | Technical foundation
 
 Added client/server startup, four disabled modes and a validated, empty asset catalogue.

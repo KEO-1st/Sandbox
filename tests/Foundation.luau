@@ -11,7 +11,8 @@ local function test()
 	for _, id in { "parkour", "murder_mystery", "hide_seek", "zombie_survival" } do
 		check(content.modes[id] and content.modes[id].enabled == false, id)
 	end
-	check(next(content.assets) == nil, "expected empty initial catalogue")
+	local lamp = content.assets.solace
+	check(lamp.availability == "disabled" and lamp.collision == "none", "lamp preview")
 	local mode = { id = "test", displayName = "Test", enabled = true }
 	local asset = {
 		id = "test_asset", displayName = "Test", category = "nature", theme = "test",
@@ -26,6 +27,11 @@ local function test()
 	local function rejects(modes, assets, reason)
 		local ok, err = pcall(build, modes, assets)
 		check(not ok and string.find(tostring(err), reason, 1, true), reason)
+	end
+	for field, value in {availability = "creator", localModel = "../outside.glb", localThumbnail = "x", modelId = "1"} do
+		local bad = table.clone(lamp)
+		bad[field] = value
+		rejects({}, {bad}, "local")
 	end
 	rejects({mode, mode}, {}, "duplicate")
 	rejects({}, {asset, asset}, "duplicate")

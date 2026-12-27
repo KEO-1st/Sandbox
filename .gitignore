@@ -1,2 +1,5 @@
 /Sandbox.rbxlx
 /Sandbox.rbxlx.lock
+/art/*.log
+/art/*.blend1
+/art/__pycache__/

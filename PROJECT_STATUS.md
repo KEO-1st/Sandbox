@@ -1,4 +1,4 @@
-# Sandbox | Milestone 1
+# Sandbox | Milestone 2A
 
 Work only in this repository on branch `sandbox`. Private origin is KEO-1st/Sandbox.
 From this directory, build with `rojo build -o Sandbox.rbxlx` when Studio is closed.
@@ -19,9 +19,18 @@ Run `node tools/check.mjs` from this directory on Windows with Studio MCP in Edi
 It builds, checks mapped script sources and runs tests/Foundation.luau outside gameplay.
 For startup changes, also run solo Play and check both Sandbox ready messages.
 
-## Next
+## Art workflow
 
-Validate one finished Blender asset through Studio import, scale, materials, collision,
-performance and catalogue registration. Replace the initial empty-catalogue test then.
-Use the asset in one finished island section for visual approval before expanding.
-Parkour is the first playable mode. All modes are currently disabled.
+Edit art/solace.blend directly. Select only the three numbered geometry collections.
+Export selected meshes to art/solace.glb with modifiers applied, normals and +Y up.
+Use one Blender unit per stud, ground pivot, applied transforms, solid named materials.
+Keep the render rig out. The optional factory-startup generator art/solace.py overwrites
+the original blend, GLB and portrait. Never rerun over hand edits.
+
+Run node tools/preview.mjs in Sandbox Edit mode. This local importer reads indexed
+GLB triangles and normals, groups by material, applies art/solace.luau and checks size.
+It replaces its own preview and adjusts the camera and lighting. Use a fresh generated
+place for review. Object-backed meshes are session previews, not a published asset.
+Keep availability disabled with localModel and localThumbnail until a private Roblox
+import and thumbnail are approved. Replace both local fields with real asset IDs then.
+Cost 10 is provisional. Next is a small island sample. Parkour remains first playable.

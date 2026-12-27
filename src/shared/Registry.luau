@@ -4,7 +4,7 @@ local Config = require(script.Parent.Config)
 export type Mode = { id: string, displayName: string, enabled: boolean }
 export type Asset = {
 	id: string, displayName: string, category: string, theme: string,
-	modelId: string, thumbnailId: string, version: number, cost: number,
+	modelId: string?, thumbnailId: string?, localModel: string?, localThumbnail: string?, version: number, cost: number,
 	collision: string, availability: string,
 }
 
@@ -22,9 +22,15 @@ local function validateAsset(asset: Asset)
 	assert(Config.Collision[asset.collision], id .. ": unknown collision")
 	assert(Config.Availability[asset.availability], id .. ": unknown availability")
 	assert(nonblank(asset.theme), id .. ": missing theme")
-	for _, field in { "modelId", "thumbnailId" } do
-		local value = (asset :: any)[field]
-		assert(type(value) == "string" and string.match(value, "^[1-9]%d*$"), id .. ": invalid " .. field)
+	if asset.localModel ~= nil or asset.localThumbnail ~= nil then
+		assert(asset.availability == "disabled" and not asset.modelId and not asset.thumbnailId, id .. ": local only")
+		assert(asset.localModel == "art/" .. id .. ".glb", id .. ": local model")
+		assert(asset.localThumbnail == "review/" .. id .. ".png", id .. ": local thumbnail")
+	else
+		for _, field in { "modelId", "thumbnailId" } do
+			local value = (asset :: any)[field]
+			assert(type(value) == "string" and string.match(value, "^[1-9]%d*$"), id .. ": invalid " .. field)
+		end
 	end
 	assert(positiveInteger(asset.version), id .. ": invalid version")
 	assert(positiveInteger(asset.cost), id .. ": invalid cost")
