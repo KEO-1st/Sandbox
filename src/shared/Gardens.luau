@@ -90,16 +90,16 @@ return function(w)
 		if tall~=nil then w:place(if tall then "Palm" else "Sorbet",cf,function(g) palm(g,tall) end) end
 	end
 	for _,s in {-1,1} do
-		for _,v in {{28,31,.68,true},{49,28,.3,false},{36,-18,-.25,true},{72,13,0,true},{72,25,0,nil},
+		for _,v in {{32,30,.68,nil},{49,28,.3,true},{36,-18,-.25,true},{72,13,0,true},{72,25,0,nil},
 			{83,-8,.65,false},{88,-56,.3,true},{37,-62,.9,true},{15,-62,0,false},
 			{19,91,1.57,nil},{20,145,1.57,false},{58,66,1.57,true},{61,126,0,nil},
 			{90,124,1.57,false},{123,18,1.57,true},{126,54,1.57,false},{127,-48,1.57,true},
-			{124,-118,.1,nil},{87,-151,0,true},{49,-172,.6,false},{72,167,.4,true},
-			{156,100,0,true},{160,-50,1.57,false},{160,57,1.57,true},{182,1,0,true},{198,-31,0,false},
+			{161,-120,.1,nil},{87,-151,0,true},{49,-172,.6,false},{72,167,.4,true},
+			{160,-50,1.57,false},{160,57,1.57,true},{182,1,0,true},{198,-31,0,false},
 			{45,171,.7,true},{38,189,.5,false},{26,201,.1,true},{9,208,.1,nil}} do
 			plant(v[1]*s,v[2],v[3]*s,v[4])
 		end
-		for _,v in {{21,26},{31,-11},{60,5},{26,47},{18,65},{18,114},{116,-4},{117,97},{119,-99},{34,-109},{25,167},{18,196}} do
+		for _,v in {{23,29},{31,-11},{60,5},{26,47},{18,65},{18,114},{116,-4},{117,97},{119,-99},{34,-109},{25,167},{18,196}} do
 			w:place("Solace",F(s*v[1],0,v[2])*A(0,if s>0 then pi else 0,0),lamp)
 		end
 		for _,v in {{31,24,-2.4},{63,18,0},{26,180,-1.57},{16,201,pi},{81,112,.5}} do
@@ -109,7 +109,8 @@ return function(w)
 	for i=0,43 do
 		local t=i*pi/22
 		local cf=F(213*cos(t),0,191*sin(t))*A(0,-t-pi/2,0)
-		if math.abs(cf.X)>60 and math.abs(cf.Z)<163 then
+		local track=math.sqrt((cf.X-119)^2+(cf.Z-5)^2)
+		if math.abs(cf.X)>60 and math.abs(cf.Z)<163 and (cf.X<0 or math.abs(track-110)>28) then
 			plant(cf.X,cf.Z,-t-pi/2,i%3~=0)
 		end
 	end

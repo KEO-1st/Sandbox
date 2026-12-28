@@ -53,9 +53,9 @@ function Sky.apply(hour,duration)
 	Lighting.EnvironmentDiffuseScale=.32
 	Lighting.EnvironmentSpecularScale=.32
 	set(Lighting,settings)
-	set(atmosphere,{Density=.255,Haze=haze,Glare=.16,Offset=.14,
+	set(atmosphere,{Density=.285,Haze=haze,Glare=.16,Offset=.14,
 		Color=Color3.fromRGB(192,203,255),Decay=Color3.fromRGB(186,134,233)})
-	set(glow,{Intensity=bloom,Threshold=1.15,Size=22})
+	set(glow,{Intensity=bloom*.43,Threshold=1.4,Size=15})
 end
 function Sky.localHour()
 	local now=DateTime.now():ToLocalTime()

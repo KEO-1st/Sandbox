@@ -4,6 +4,8 @@ local layers={
 	require(script.Parent.Landmarks),
 	require(script.Parent.Street),
 	require(script.Parent.Gardens),
+	require(script.Parent.Outskirts),
+	require(script.Parent.Festival),
 }
 return function(draw,physics)
 	local root=Instance.new("Model")
@@ -18,7 +20,7 @@ return function(draw,physics)
 		spawn.Transparency=1
 		spawn.Duration=0
 		spawn.Size=Vector3.new(10,.2,5)
-		spawn.Position=Vector3.new(0,.55,35)
+		spawn.Position=Vector3.new(0,.6,32)
 		spawn.Parent=root
 	end
 	root:SetAttribute("UniqueTriangles",world.unique)

@@ -25,9 +25,9 @@ local function pulse(g)
 		end
 	end
 	g:box(F(0,13,-4),39,13,6,"ink",2)
-	g:box(F(0,13,-1),37,12,1,"violet",.4)
-	g:label(F(0,16,-.36),15,4.8,"THE","lemon")
-	g:label(F(0,10.9,-.36),34,8.4,"PULSE","white")
+	g:box(F(0,13,-1),37,12,1,"plum",.4)
+	g:label(F(0,16,-.36),16,5.1,"THE","lemon")
+	g:label(F(0,10.9,-.36),34,9.3,"PULSE","white")
 	g:box(F(0,6.6,-3),41,1.1,8,"pink",1.8)
 	for i=-8,8 do
 		g:disc(F(i*2.28,6,0),.54,.2,"!lemon",8)
@@ -38,8 +38,8 @@ local function pulse(g)
 		g:box(F(i*7,3.9,-5),6.7,4.4,.5,"glass")
 		g:box(F(i*7,4.1,-4.69),.27,4.5,.4,"!cyan")
 	end
-	g:light(F(-12,11,3),"pink",26,2)
-	g:light(F(12,11,3),"cyan",26,2)
+	g:light(F(-12,11,3),"pink",24,.67)
+	g:light(F(12,11,3),"cyan",24,.67)
 end
 local function emblem(g)
 	for i,c in {"pink","violet","cyan","lime","grape","sea"} do
@@ -81,8 +81,8 @@ local function hotel(g)
 	g:hit(F(0,22,0),41,44,24)
 	g:box(F(0,5,12.2),15,10,.7,"ink")
 	for _,x in {-3,3} do g:box(F(x,4.4,12.7),5.6,8.8,.5,"glass") end
-	g:label(F(0,8.1,14.6),19,4,"NIGHTSHIFT","lemon")
-	g:label(F(0,4,13.4),15,3,"MURDER MYSTERY","white")
+	g:label(F(0,8,15.6),19,4,"NIGHTSHIFT","lemon")
+	g:label(F(0,3.7,15.6),15,3,"MURDER MYSTERY","white")
 	g:box(F(0,37,12.3),14,7,2,"ink",.8)
 	g:label(F(0,37,13.5),13,6,"HOTEL","pink")
 	local key=F(-4,56,6)*A(0,0,-.34)
@@ -126,8 +126,8 @@ local function rush(g)
 	for i=0,4 do
 		g:box(F(0,14,13)*A(0,0,-.53)*F((i-2)*6,0,0),3.7,29,2,if i%2==0 then "sky" else "grape",.8)
 	end
-	g:box(F(0,29,0),40,2,31,"ink",3)
-	g:box(F(0,30,0),41,.8,31.5,"!cyan",3)
+	g:box(F(-3,29,0),42,2,31,"ink",3)
+	g:box(F(-3,30,0),42.4,.8,31.5,"!cyan",3)
 	for i=-1,1 do
 		for _,s in {-1,1} do
 			g:box(F(i*8+s*1.7,20,15)*A(0,0,s*.7),2.4,6,1,"!lemon")
@@ -189,7 +189,7 @@ local function reactor(g)
 end
 local function yard(g)
 	g:box(F(0,10,0),59,20,25,"blue",3)
-	g:box(F(0,18,0),64,4,29,"orange",1)
+	g:box(F(0,18.3,0),64,4,29,"orange",1)
 	g:hit(F(0,10,0),59,20,25)
 	g:box(F(0,7,13),31,14,2,"ink")
 	g:label(F(0,17,15),55,8,"CREATOR YARD","lemon")
@@ -213,10 +213,10 @@ local function yard(g)
 end
 return function(world)
 	world:place("The Pulse",F(0,0,-26),pulse)
-	world:place("Burst",F(0,48,-35),emblem)
+	world:place("Burst",F(0,46,-35),emblem)
 	world:place("Nightshift",F(-70,0,-30)*A(0,.72,0),hotel)
 	world:place("Sky Rush",F(70,0,-30)*A(0,-.72,0),rush)
-	world:place("Winged high-top",F(65,34,-23)*A(0,-.9,-.08),trainer)
+	world:place("Winged high-top",F(57,34,-20)*A(0,-.84,.14),trainer)
 	world:place("Hideaway",F(-187,0,29)*A(0,1.65,0),toys)
 	world:place("Overdrive",F(136,0,-139)*A(0,-.45,0),reactor)
 	world:place("Creator Yard",F(0,0,-186),yard)

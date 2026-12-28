@@ -1,3 +1,15 @@
+# 2026-12-28 | Skyburst v1 routes and review
+
+Expanded the skyline, cloud sea, market, landscaping and Velocity Loop. Tuned camera
+and neon. Moved the looping track and silos after R15 movement exposed obstructions.
+All 12 solo walking cases passed. Rechecked Overdrive, Creator Yard and East descent
+after moving a planter and adjusting Creator Yard roof trim. Checked floor coverage at
+5,313 ground and 197 raised positions. Final 180-frame sample at 1072x636 averaged
+60.00 FPS, p95 17.69 ms. 504 visual mesh parts, 81,923 unique and 257,793 placed triangles.
+17 sources in sync. Rojo build and 29 foundation checks passed. Edit and solo JPEGs in
+review/skyburst. Existing unrelated Asset type warning for 203785492 still appeared.
+Not tested in published servers, multiplayer or mobile. Review these before expansion.
+
 # 2026-12-28 | Skyburst connected lobby
 
 Initial eight-district layout with reusable client meshes, server collision, two ramps,

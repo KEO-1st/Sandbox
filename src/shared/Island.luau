@@ -50,12 +50,13 @@ return function(world)
 				return edge(u)*f-V(0,h+6*cos(9*u),0)
 			end
 			local lo,hi=cliff(a,.88,39),cliff(a+pi/32,.88,39)
-			g:face("steel",V(0,0,0),q,p)
+			g:face("4D4D80",V(0,0,0),q,p)
 			g:face("rock",p,q,hi,lo)
 			g:face(if j%2==0 then "plum" else "shade",lo,hi,V(0,-93,0))
 			local base=V(center.X,0,center.Z)
 			local inward=CFrame.lookAt(base/2,base)
 			g:hit(inward*F(0,-1.6,0),30,3.2,base.Magnitude+1)
+			g:hit(cf*F(0,-2,0),14,4,len+2)
 			g:box(cf*F(0,-4,0),5,8,len+1,"ink")
 			g:box(cf*F(0,-2,0),5.2,1.7,len+1,({"pink","orange","grape","blue"})[j%4+1])
 			g:box(cf*F(0,-5.6,0),5.6,.85,len,"!cyan")
@@ -67,7 +68,7 @@ return function(world)
 				g:disc(cf*F(0,-25,0),7.9,3,"gold",10)
 				g:disc(cf*F(0,-31,0),5.7,3,"!cyan",10)
 				for k=1,7 do
-					local function wire(t) return center:Lerp(edge(a+.265),t)-V(0,22+25*sin(pi*t),0) end
+					local function wire(t) return center:Lerp(edge(a+.265),t)-V(0,22-18*t+28*sin(pi*t),0) end
 					g:beam(wire((k-1)/7),wire(k/7),2,"pink")
 				end
 			end
@@ -76,6 +77,11 @@ return function(world)
 					local z=k*2.35
 					local bottom=cf*V(0,0,z)+center.Unit*11-V(0,75+10*sin(k),0)
 					local lip=cf*V(0,.42,z)
+					if k==0 then
+						local spring=F(lip-center.Unit*13)
+						g:disc(spring,12,.45,"sea",18)
+						g:ring(spring,11.5,12,.66,"!cyan",18)
+					end
 					local turn=lip+center.Unit*8-V(0,6,0)
 					g:beam(lip-center.Unit*16,lip,2.65,"sea",.7)
 					g:beam(lip,turn,2.65,"sky",2.3)

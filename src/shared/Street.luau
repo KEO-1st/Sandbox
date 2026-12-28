@@ -87,6 +87,10 @@ local function poster(g,brand)
 	g:box(cf*F(0,.1,.76),1.62,.4,.14,"ink")
 end
 local function flags(g)
+	for _,side in {-18,21} do
+		g:box(F(side,9.6,0),.26,19.2,.26,"coal")
+		g:disc(F(side,19.5,0),.67,1,"!orange",6)
+	end
 	for j=0,12 do
 		local function point(k) return V(k*3-18,19-4*math.sin(k*pi/13),0) end
 		local p,q=point(j),point(j+1)
@@ -115,7 +119,7 @@ return function(w)
 		shop(if s<0 then 7 else 8,s*77,-132,-s*.25)
 		shop(if s<0 then 3 else 6,s*18,-126,0)
 		shop(if s<0 then 1 else 2,s*178,-32,s*-1.4)
-		shop(if s<0 then 6 else 8,s*177,77,s*-1.8)
+		shop(if s<0 then 6 else 8,s*168,77,s*-1.8)
 		shop(if s<0 then 7 else 8,s*177,-72,-s*1.1)
 		for i,z in {36,77,124} do
 			local id=if s>0 then i+3 else i
