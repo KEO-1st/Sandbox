@@ -1,4 +1,10 @@
-# Sandbox | Milestone 2 | Visual approval pending
+# Sandbox | Skyburst
+
+Play generates the shared layout twice. Server builds spawn and collision. Clients build
+fixed-size mesh art, signage and local lighting. No gameplay or matchmaking is enabled.
+Run `node tools/skyburst.mjs` in Sandbox Edit with Rojo connected to refresh the preview.
+It moves the tagged Tide Court review into ServerStorage and replaces only Skyburst's
+generated model. The Rojo build does not depend on this step. Screens in review/skyburst/.
 
 Work only in this repository on branch `sandbox`. Private origin is KEO-1st/Sandbox.
 From this directory, build with `rojo build -o Sandbox.rbxlx` when Studio is closed.
@@ -44,4 +50,4 @@ meshes because local EditableMesh content does not replicate. Review data is
 outside src. Discard the generated place changes after review and reimport next time.
 Run tests/Review.luau on the Studio client for geometry, walkway and timing checks.
 Rebuild the section GLB with Blender in factory startup using -b -P art/terrace.py.
-Fountain and clouds are static. Visual approval precedes expansion or publication.
+Fountain and clouds are static. Tide Court is archived. Use a separate review session for it.

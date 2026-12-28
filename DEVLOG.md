@@ -1,3 +1,11 @@
+# 2026-12-28 | Skyburst connected lobby
+
+Initial eight-district layout with reusable client meshes, server collision, two ramps,
+spanning deck, shop kit, R15 spawn and local time lighting. Archived Tide Court in Studio.
+Rojo build, 15 script comparisons and 29 checks passed. Solo R15 crossed the plaza.
+Checked local time against the PC and verified sunset tween and midnight wrap in Edit.
+Next refine the outer districts, arrival framing and night bloom, then traverse routes.
+
 # 2026-12-27 | Tide Court (2B)
 
 One 52-stud garden court with four uses of Solace. Studio Edit and solo Play tested.
