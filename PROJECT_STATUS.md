@@ -1,19 +1,10 @@
 # Sandbox | Skyburst
 
-Play generates the shared layout twice. Server builds spawn and collision. Clients build
-fixed-size mesh art, signage and local lighting. No gameplay or matchmaking is enabled.
-Run `node tools/skyburst.mjs` in Sandbox Edit with Rojo connected to refresh the preview.
-It moves the tagged Tide Court review into ServerStorage and replaces only Skyburst's
-generated model. The Rojo build does not depend on this step. Screens in review/skyburst/.
-
-Skyburst v1 is ready for visual review. Generate a separate local play copy with
-`rojo build -o Skyburst.rbxlx`, then press Play in Studio. Geometry is generated at runtime.
-SkyLight reads local time every 20 seconds. The lamp and palms use low-detail
-adaptations of Solace and Tide Court. Original Blender sources remain under art/.
-During solo Play run tests/Skyburst.luau on the client, then tests/Traverse.luau.
-The latter resets the R15 rig between 12 walks. Read LocalPlayer's SkyburstWalk
-attribute until DONE. Screenshots use fixed Edit hours except solo.jpg and scale.jpg.
-Next check real client mesh budgets and published experience permissions.
+Skyburst uses server collision and client UV meshes. In Studio Edit run node tools/skyburst.mjs
+with sources synced for an optional lobby preview. Play builds the world independently.
+Blender 5.2 -b -P art/encore.py regenerates art/encore.blend and src/shared/EncoreData.luau.
+Change the generator first. Finish supplies four seamless EditableImage tiles.
+See review/encore for Studio screenshots. Validate live mesh and image permissions before release.
 
 Work only in this repository on branch `sandbox`. Private origin is KEO-1st/Sandbox.
 From this directory, build with `rojo build -o Sandbox.rbxlx` when Studio is closed.

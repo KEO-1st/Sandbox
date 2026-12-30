@@ -1,5 +1,6 @@
 -- Geometry lives on clients. The same placements generate only collision proxies on servers.
 local Asset=game:GetService("AssetService")
+local Finish=require(script.Parent.Finish)
 local palette=require(script.Parent.Palette)
 local V,F,A=Vector3.new,CFrame.new,CFrame.Angles
 local pi,cos,sin=math.pi,math.cos,math.sin
@@ -51,6 +52,10 @@ function G:finish(b)
 	p.CastShadow=not b.glow
 	p.Material=if b.glow then Enum.Material.Neon else Enum.Material.SmoothPlastic
 	p.Color=Color3.new(1,1,1)
+	if not b.glow and self.group.Name~="Cloudbank" then
+		p.TextureContent=Finish.image(b.style)
+		p:SetAttribute("Finish",b.style)
+	end
 	p:SetAttribute("Triangles",b.n)
 	p.Parent=self.group
 	b.mesh=nil
@@ -58,23 +63,43 @@ end
 function G:face(c,...)
 	if not self.draw then return end
 	local glow=c:sub(1,1)=="!"
-	local k=if glow then 2 else 1
-	local b=self.batches[k]
-	if b and b.n>=3800 then self:finish(b) end
-	if not b or not b.mesh then
-		b={mesh=assert(Asset:CreateEditableMesh(),"Mesh budget: "..self.group.Name),n=0,points={},colors={},normals={},glow=glow}
-		self.batches[k]=b
-	end
-	local m=b.mesh
 	local pts={...}
 	local normal=(pts[2]-pts[1]):Cross(pts[3]-pts[1])
 	if normal.Magnitude<.000001 then return end
 	normal=normal.Unit
+	local k=Finish.style(c,normal,(pts[3]-pts[1]).Magnitude)
+	if not glow and (self.group.Name=="Winged high-top" or self.group.Name=="Burst") then k=1 end
+	local b=self.batches[k]
+	if b and b.n>=3800 then self:finish(b) end
+	if not b or not b.mesh then
+		b={mesh=assert(Asset:CreateEditableMesh(),"Mesh budget: "..self.group.Name),n=0,style=k,uv={},points={},colors={},normals={},glow=glow}
+		self.batches[k]=b
+	end
+	local m=b.mesh
 	local ni=b.normals[normal]
 	if not ni then ni=m:AddNormal(normal) b.normals[normal]=ni end
-	local ci=b.colors[c]
-	if not ci then ci=m:AddColor(color(if glow then c:sub(2) else c),1) b.colors[c]=ci end
+	local tint=color(if glow then c:sub(2) else c)
+	local ids,uv={},{}
+	local lo,hi=math.huge,-math.huge
+	for _,p in pts do lo=math.min(lo,p.Y) hi=math.max(hi,p.Y) end
+	local side=math.abs(normal.X)>math.abs(normal.Z)
+	local top=math.abs(normal.Y)>.7
 	for i,p in pts do
+		local step=if self.group.Name=="Cloudbank" then 3 elseif glow then 4 elseif hi-lo<.1 then 3 else math.floor((p.Y-lo)/(hi-lo)*6+.5)
+		local key=c..":"..step
+		local ci=b.colors[key]
+		if not ci then
+			local col=if glow then tint elseif step<=3 then tint:Lerp(Color3.fromRGB(28,20,65),.075*(3-step))
+				else tint:Lerp(Color3.fromRGB(255,230,181),.055*(step-3))
+			ci=m:AddColor(col,1)
+			b.colors[key]=ci
+		end
+		ids[i]=ci
+		if not glow then
+			local v=Vector2.new(if top or not side then p.X else p.Z,if top then p.Z else -p.Y)/(if k==1 then 5 else 14)
+			if not b.uv[v] then b.uv[v]=m:AddUV(v) end
+			uv[i]=b.uv[v]
+		end
 		local id=b.points[p]
 		if not id then id=m:AddVertex(p) b.points[p]=id end
 		pts[i]=id
@@ -82,7 +107,8 @@ function G:face(c,...)
 	for i=2,#pts-1 do
 		local id=m:AddTriangle(pts[1],pts[i],pts[i+1])
 		m:SetFaceNormals(id,{ni,ni,ni})
-		m:SetFaceColors(id,{ci,ci,ci})
+		m:SetFaceColors(id,{ids[1],ids[i],ids[i+1]})
+		if not glow then m:SetFaceUVs(id,{uv[1],uv[i],uv[i+1]}) end
 		b.n+=1
 		self.count+=1
 	end

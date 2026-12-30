@@ -2,7 +2,7 @@ local F,A,V=CFrame.new,CFrame.Angles,Vector3.new
 local pi,sin,cos=math.pi,math.sin,math.cos
 local front=A(pi/2,0,0)
 local function speaker(g,x,y,z,r)
-	for i,c in {"ink","!pink","coal","ink","grape","!gold"} do
+	for i,c in {"ink","!pink","coal","ink","grape","FFCF70"} do
 		g:disc(F(x,y,z+.2*i)*front,r*({1,.87,.77,.52,.38,.28})[i],.41,c,18)
 	end
 end
@@ -38,6 +38,17 @@ local function pulse(g)
 		g:box(F(i*7,3.9,-5),6.7,4.4,.5,"glass")
 		g:box(F(i*7,4.1,-4.69),.27,4.5,.4,"!cyan")
 	end
+	for i=-9,9 do
+		for _,y in {7.2,19.3} do
+			g:disc(F(i*1.95,y,-.16)*front,.185,.32,"!lemon",8)
+		end
+	end
+	for _,s in {-1,1} do
+		for i=0,5 do
+			g:beam(V(s*18.1,4+i*4,.2),V(s*19.5,6+i*4,.2),.21,"gold")
+			g:beam(V(s*19.5,6+i*4,.2),V(s*18.1,8+i*4,.2),.21,"gold")
+		end
+	end
 	g:light(F(-12,11,3),"pink",24,.67)
 	g:light(F(12,11,3),"cyan",24,.67)
 end
@@ -66,7 +77,7 @@ local function hotel(g)
 			for _,s in {-1,1} do
 				local cf=m*F(3.2*s,y,12.1)
 				g:box(cf,4.9,7,.5,"ink")
-				g:box(cf*F(0,.1,.31),3.8,5.9,.2,"!gold")
+				g:box(cf*F(0,.1,.31),3.8,5.9,.2,"FFCF70")
 				g:box(cf*F(0,.1,.5),.36,6,.2,"plum")
 				g:box(cf*F(0,.6,.51),4,.4,.2,"plum")
 			end
@@ -213,7 +224,7 @@ local function yard(g)
 end
 return function(world)
 	world:place("The Pulse",F(0,0,-26),pulse)
-	world:place("Burst",F(0,46,-35),emblem)
+	world:place("Burst",F(0,59,-35),emblem)
 	world:place("Nightshift",F(-70,0,-30)*A(0,.72,0),hotel)
 	world:place("Sky Rush",F(70,0,-30)*A(0,-.72,0),rush)
 	world:place("Winged high-top",F(57,34,-20)*A(0,-.84,.14),trainer)

@@ -1,3 +1,9 @@
+# 2026-12-30 | Encore art
+
+Added tiled UV materials, shaded paint, glass towers, Tempo and the Blender combat kit.
+Verified the plaza, market, aerial and night views in Studio Edit, 316,833 placed triangles.
+Rojo build, 21 synced scripts and all 29 foundation checks passed. Combat models await Play.
+
 # 2026-12-28 | Skyburst v1 routes and review
 
 Expanded the skyline, cloud sea, market, landscaping and Velocity Loop. Tuned camera

@@ -6,6 +6,7 @@ local layers={
 	require(script.Parent.Gardens),
 	require(script.Parent.Outskirts),
 	require(script.Parent.Festival),
+	require(script.Parent.Boulevard),
 }
 return function(draw,physics)
 	local root=Instance.new("Model")
