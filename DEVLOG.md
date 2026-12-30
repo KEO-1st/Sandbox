@@ -1,3 +1,15 @@
+# 2026-12-30 | Circuit scenery and multiplayer validation
+
+Reused city art around arenas. Added directional markers, checkpoint gates and seating.
+Bound queue group sizes, hid avatar effects during disguise and editing, and moved Play
+clear of chat. Three Studio clients completed Nightshift and Hideaway and entered trio
+Overdrive. After the effect change, solo verified sparkles disabled while editing and
+restored in test mode. Tested M and browser clicks, completed Halo Steps with R15 in
+16.04 s and earned 20 coins. Lobby after returning averaged 60 FPS with a 17.83 ms
+p95 over 180 frames at 1072x596. Rojo and all 29 source comparisons passed, as did
+29 foundation checks and the Arcade suite. Local SkyburstEncore.rbxlx matches src.
+Review images in review/encore span both gameplay passes. No public deployment.
+
 # 2026-12-30 | Playable circuits
 
 Enabled four modes, district browser, records, daily goal, trail shop and a draft editor.

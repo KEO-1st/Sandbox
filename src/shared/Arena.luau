@@ -13,10 +13,9 @@ local function pad(g,c,size,label)
 	g:disc(F(0,-4.5,0),size*.32,2,"coal",12,size*.44)
 	g:disc(F(0,-5.6,0),size*.26,.36,"!cyan",12)
 	for _,s in {-1,1} do
-		g:box(F(s*.94,.04,0)*R(0,s*.6,0),.52,.06,3.4,"white")
 		g:box(F(s*(size/2-.64),.04,0),.26,.06,size-2,"ink")
 	end
-	if label and label~="START" then
+	if label=="FINISH" then
 		for _,s in {-1,1} do
 			g:box(F(s*5,4,-3),.74,9,1,"ink",.25)
 			g:box(F(s*5,4,-2.4),.29,8,.3,"!gold")
@@ -67,8 +66,29 @@ function Arena.build(spec,draw)
 		local path=A.route(spec.steps)
 		for i,p in path do
 			local label=if i==1 then "START" elseif i==#path then "FINISH" elseif i%4==1 then "SAVE" else nil
-			local color=if label and label~="START" then "gold" elseif i%2==1 then c else "violet"
-			world:place(label or color,base*F(p),function(g) pad(g,color,if label and label~="START" then 10 else 8,label) end)
+			local color=if label then "gold" elseif i%2==1 then c else "violet"
+			world:place(label or color,base*F(p),function(g) pad(g,color,if label then 10 else 8,label) end)
+			if draw and path[i+1] then
+				local v=path[i+1]-p
+				local f=base*F(p)*R(0,math.atan2(-v.X,-v.Z),0)
+				world:place("Chevron",f,function(g)
+					for _,s in {-1,1} do
+						g:box(F(s*.94,.04,0)*R(0,s*.6,0),.52,.06,3.4,"white")
+					end
+				end)
+			end
+			if draw and i>1 and i%4==1 then
+				world:place("Gate",base*F(p),function(g)
+					local f=F(0,4,0)*R(-pi/2,0,0)
+					g:ring(f,11,12.2,2,"ink",18,0,pi)
+					g:ring(f,10.4,11,.86,"!"..c,18,0,pi)
+					for _,s in {-1,1} do
+						g:disc(F(11.4*s,0,0),2,8,"grape",10,1.2)
+						g:label(F(11.4*s,5,1.8),9,3,"SAVE","lemon")
+						g:disc(F(11.4*s,-4,0),1.82,.72,"!gold",10)
+					end
+				end)
+			end
 		end
 	else
 		world:place("Bowl",base,function(g)
@@ -78,6 +98,16 @@ function Arena.build(spec,draw)
 				local f=R(0,i*pi/2,0)
 				g:hit(f*F(0,5,49),100,10,2)
 				g:box(f*F(0,4,49),100,8,2,"plum",.7)
+				for _,s in {-1,1} do
+					local section=f*F(s*28,0,47)
+					for n=1,3 do
+						g:box(section*F(0,1.9*n,0),31,.42,.69,if n==2 then "!lemon" else c)
+					end
+					g:box(section*F(0,9,2),34,1.25,6,"ink",.6)
+					for n=-3,3 do
+						g:box(section*F(n*4,11,2),3.8,3,4,if n%2==0 then c else "white",.45)
+					end
+				end
 				g:box(f*F(0,8,49),100,.48,2,"!"..c)
 				for j=-3,3 do
 					local m=f*F(j*14,4,49)
@@ -85,9 +115,15 @@ function Arena.build(spec,draw)
 					g:box(m*F(0,0,-1.6),.5,7,.27,"!gold")
 					g:box(m*F(0,2,9),12,24+8*math.cos(j*8),12,"glass",1.5)
 				end
-				g:label(f*F(0,5,47.7)*R(0,pi,0),23,5,A[spec.mode].title,"white")
+				g:box(f*F(0,5,47.7),24,5.5,.65,"ink",.3)
+				g:label(f*F(0,5,47.2)*R(0,pi,0),23,5,A[spec.mode].title,"white")
 			end
 			for _,r in {10,28,43} do g:ring(F(0,.03,0),r,r+.49,.05,c,48) end
+			for i=1,32 do
+				local f=R(0,i*pi/16,0)
+				g:box(f*F(0,.055,41),2,.045,1.25,"lemon")
+				g:box(f*F(0,.055,26),.42,.045,2.6,"white")
+			end
 		end)
 		if spec.mode~="zombie_survival" then
 			for j,cf in Arena.layout(spec.map) do

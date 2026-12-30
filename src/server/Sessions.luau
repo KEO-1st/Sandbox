@@ -102,7 +102,7 @@ local function reward(u,text,amount,score)
 	local n=Profiles.award(u.data,r.key,amount,score,r.spec.mode=="parkour")
 	leave(u,text.."   +"..n.." coins")
 end
-local function begin(list,mode,index,team,practice)
+local function begin(list,mode,index,practice)
 	local slot=1
 	while rounds[slot] do slot+=1 end
 	local key=mode..index
@@ -154,7 +154,10 @@ local function tickQueues(t)
 		if #q.players>=min then q.at=q.at or t+5 else q.at=nil end
 		if q.at and (q.at<=t or #q.players>=row.max) then
 			queues[k]=nil
-			begin(q.players,q.mode,q.index,true)
+			local group={}
+			for i=1,math.min(#q.players,row.max) do table.insert(group,table.remove(q.players,1)) end
+			if #q.players>0 then q.at=nil queues[k]=q end
+			begin(group,q.mode,q.index)
 		else
 			for _,u in q.players do
 				send(u,"queue",row.maps[q.index],#q.players,min,if q.at then math.ceil(q.at-t) else nil)
@@ -222,7 +225,7 @@ local function resolve(r,t)
 end
 local function attack(u,t,blade)
 	local r=u.round
-	if not r or u.hp<=0 or u.nextHit>t or not u.pos then return end
+	if not r or r.spec.steps or u.hp<=0 or u.nextHit>t or not u.pos then return end
 	local hit
 	if r.spec.mode=="zombie_survival" then
 		hit=Swarm.attack(r,u,t,blade)
@@ -299,7 +302,7 @@ local function edit(u,cmd,i)
 	local draft=u.data.draft
 	if cmd=="test" and #draft>0 then
 		leave(u)
-		begin({u},"parkour",1,false,true)
+		begin({u},"parkour",1,true)
 		return
 	elseif cmd=="undo" then table.remove(draft)
 	elseif cmd=="add" and type(i)=="number" and A.steps[i] and #draft<24 then table.insert(draft,i)
@@ -322,7 +325,7 @@ local function request(player,cmd,i,j,k)
 	if u.queue or not rig(u) then return end
 	local r=u.round
 	if r then
-		if r.spec.mode=="studio" then edit(u,cmd,i)
+		if r.spec.mode=="studio" then u.allow=t+.18 edit(u,cmd,i)
 		elseif cmd=="retry" and r.path then reset(u)
 		elseif cmd=="fire" then attack(u,t,i==true)
 		elseif cmd=="prop" and u.role=="Hider" then u.prop=u.prop%3+1

@@ -48,8 +48,9 @@ local profile,boards={},{}
 local mode,active,packet,queued,role,menu
 local function toggle() end
 local bar=box(gui,"Bar",15,10,165,46,ink)
+pin(bar,.5,1,0,-19)
 scale(bar)
-local open=box(bar,"Go",5,5,82,36,mint,"PLAY",16,ink,function() toggle("all") end)
+box(bar,"Go",5,5,82,36,mint,"PLAY",16,ink,function() toggle("all") end)
 local coins=box(bar,"Coins",89,4,72,38,nil,"–",16,gold,function() toggle("market") end)
 local hud=box(gui,"Race",0,0,370,64,ink)
 pin(hud,.5,0,0,9)
@@ -114,6 +115,7 @@ end
 local function render(key)
 	clear(panel)
 	panel.Visible=true
+	bar.Visible=false
 	menu=key
 	local row=A[key]
 	box(panel,"Heading",18,12,350,44,nil,if row then row.title else "SKYBURST   /   PLAY",25,cream).TextXAlignment=Enum.TextXAlignment.Left
@@ -241,7 +243,7 @@ return function()
 		if used then return end
 		local key=e.KeyCode.Name
 		if key=="M" then toggle("all") end
-		if not active then return end
+		if not active or mode=="studio" or (mode=="parkour" and key~="R") then return end
 		if key=="F" or e.UserInputType==Enum.UserInputType.MouseButton1 then send("fire",false)
 		elseif key=="Q" then send(if role=="Hider" then "prop" else "fire",true)
 		elseif key=="R" then send("retry") end

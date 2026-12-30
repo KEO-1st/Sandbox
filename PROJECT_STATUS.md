@@ -1,5 +1,6 @@
 # Sandbox | Skyburst
 
+Open SkyburstEncore.rbxlx locally or run rojo build -o SkyburstEncore.rbxlx to regenerate.
 Play in Studio. Use PLAY or M, or walk through a district gate. Sessions are local to
 one server. Murder Mystery needs 3 players, Hide & Seek needs 2. F or tap to attack
 the closest target. Q changes props or slashes. R resets parkour to a checkpoint.

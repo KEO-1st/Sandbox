@@ -14,6 +14,16 @@ local function report(name,value) test:FireServer(name,value) end
 remote.OnClientEvent:Connect(function(cmd,spec,role)
 	if cmd=="begin" then
 		stage+=1
+		if spec.mode=="zombie_survival" then
+			task.delay(2,function()
+				local scene=workspace:FindFirstChild("FestivalArt")
+				if scene and scene:FindFirstChild("Circuit") and scene:FindFirstChild("Comet") then
+					remote:FireServer("fire",false)
+					report("team",3)
+				end
+			end)
+			return
+		end
 		report("role",role)
 		local x=if role=="Murderer" or role=="Seeker" then 0 elseif role=="Innocent" then 11 elseif role=="Sheriff" then 3 else 4
 		target=spec.origin+Vector3.new(x,3.5,0)
@@ -47,7 +57,7 @@ task.spawn(function()
 	end
 end)
 test.OnClientEvent:Connect(function(mode)
-	remote:FireServer("join",mode,1)
+	remote:FireServer("join",mode,1,true)
 end)
 repeat task.wait(.5) until player.PlayerGui:FindFirstChild("Skyburst") and player.PlayerGui.Skyburst.Bar.Coins.Text:find("0")
 report("ready",true)
@@ -70,7 +80,7 @@ local function list()
 	for p,v in status do table.insert(out,p.Name.."="..tostring(v)) end
 	return table.concat(out,", ")
 end
-task.delay(110,function() finish("timeout "..list().." "..table.concat(roles,", ")) end)
+task.delay(150,function() finish("timeout "..list().." "..table.concat(roles,", ")) end)
 local stage=0
 test.OnServerEvent:Connect(function(p,cmd,value)
 	if cmd=="role" then table.insert(roles,value) return end
@@ -78,13 +88,13 @@ test.OnServerEvent:Connect(function(p,cmd,value)
 	local n=0
 	for _,v in status do if v==value then n+=1 end end
 	if n~=3 then return end
-	if stage==2 then
-		if #roles==6 then finish("PASS 3 clients, 2 rounds: "..table.concat(roles,", ")) else finish("FAIL roles") end
+	if stage==3 then
+		if #roles==6 then finish("PASS 3 clients, 2 rounds and trio entry: "..table.concat(roles,", ")) else finish("FAIL roles") end
 		return
 	end
 	stage+=1
 	task.wait(2)
-	test:FireAllClients(if stage==1 then "murder_mystery" else "hide_seek")
+	test:FireAllClients(if stage==1 then "murder_mystery" elseif stage==2 then "hide_seek" else "zombie_survival")
 end)
 ]=]
 client.Parent=game.StarterPlayer.StarterPlayerScripts

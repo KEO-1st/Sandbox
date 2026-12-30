@@ -5,6 +5,7 @@ local Geometry=require(Shared.Geometry)
 local sculpt=require(Shared.Sculpt)
 local Arena=require(Shared.Arena)
 local V,F,R=Vector3.new,CFrame.new,CFrame.Angles
+local Horizon=require(script.Parent.Horizon)
 local Stage={}
 local camera=workspace.CurrentCamera
 local library=Instance.new("Folder")
@@ -34,6 +35,11 @@ local function conceal(char)
 		if v:IsA("BasePart") or v:IsA("Decal") then
 			items[v]=v.Transparency
 			v.Transparency=1
+		elseif v:IsA("ParticleEmitter") or v:IsA("Sparkles") or v:IsA("Trail") or v:IsA("Beam")
+			or v:IsA("Fire") or v:IsA("Smoke") or v:IsA("Light") then
+			items[v]=v.Enabled
+			v.Enabled=false
+			if v:IsA("ParticleEmitter") or v:IsA("Trail") then v:Clear() end
 		elseif v:IsA("Humanoid") then
 			items[v]=v.DisplayDistanceType
 			v.DisplayDistanceType=Enum.HumanoidDisplayDistanceType.None
@@ -78,7 +84,10 @@ local function schedule(fn)
 		busy=true
 		local ok,msg=pcall(fn)
 		busy=false
-		if not ok then warn("Festival art: ",msg) end
+		if not ok then
+			warn("Festival art: ",msg)
+			if current then game.ReplicatedStorage.Festival:FireServer("leave") end
+		end
 	end)
 end
 function Stage.clear(switching)
@@ -86,7 +95,9 @@ function Stage.clear(switching)
 	for _,items in hidden do
 		for obj,v in items do
 			if not obj.Parent then continue end
-			if obj:IsA("Humanoid") then obj.DisplayDistanceType=v else obj.Transparency=v end
+			if type(v)=="boolean" then obj.Enabled=v
+			elseif obj:IsA("Humanoid") then obj.DisplayDistanceType=v
+			else obj.Transparency=v end
 		end
 	end
 	actors,props,hidden={},{},{}
@@ -114,16 +125,18 @@ function Stage.begin(spec,role)
 		camera.CameraType=Enum.CameraType.Scriptable
 		local path=require(Shared.Activities).route(spec.steps)
 		local focus=spec.origin+path[#path]
+		if Players.LocalPlayer.Character then conceal(Players.LocalPlayer.Character) end
 		camera.Focus=F(focus)
-		camera.CFrame=CFrame.lookAt(focus+V(0,29,25),focus-V(0,0,5))
+		camera.CFrame=CFrame.lookAt(focus+V(0,42,40),focus-V(0,0,-14))
 	elseif spec.steps then
 		camera.Focus=F(spec.origin+V(0,3,0))
-		camera.CFrame=CFrame.lookAt(spec.origin+V(0,10,13),spec.origin+V(0,2,-6))
+		camera.CFrame=CFrame.lookAt(spec.origin+V(0,14,16),spec.origin+V(0,2,-6))
 	elseif spec.mode=="zombie_survival" or role=="Sheriff" then weapon("Comet")
 	elseif role=="Murderer" then weapon("Fin") end
 	schedule(function()
 		if scene~=holder then return end
 		unload()
+		Horizon(holder,spec)
 		local art=Arena.build(spec,true)
 		if scene~=holder then dispose(art) return end
 		art.Parent=holder
@@ -206,6 +219,7 @@ function Stage.update(packet)
 	for char,item in props do
 		if not present[char] then item:Destroy() props[char]=nil end
 	end
+	if current.mode=="studio" then return end
 	if packet.hp<=0 then
 		camera.CameraType=Enum.CameraType.Scriptable
 		camera.CFrame=CFrame.lookAt(current.origin+V(0,78,38),current.origin)
