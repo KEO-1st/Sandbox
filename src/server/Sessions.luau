@@ -6,6 +6,7 @@ local Arena=require(Shared.Arena)
 local modes=require(Shared.Content).modes
 local Profiles=require(script.Parent.Profiles)
 local B=require(Shared.Blueprint)
+local Motion=require(Shared.RouteMotion)
 local Charts=require(script.Parent.Charts)
 local Workshop=require(script.Parent.Workshop)
 local Progress=require(script.Parent.Progress)
@@ -157,7 +158,15 @@ local function begin(list,mode,index,practice)
 		u.step,u.save,u.began,u.checkTime=1,1,nil,0
 		local angle=2*math.pi*i/#list+.45
 		u.pos=if spec.steps or u.role=="Seeker" then V(0,4,0) else V(math.sin(angle)*39,4,math.cos(angle)*39)
-		if r.path then u.pos=r.path[1]+V(0,4,0) end
+		if r.path then
+			u.pos=r.path[1]+V(0,4,0)
+			u.samples={}
+			if spec.steps then
+				r.movers=Motion.index(r.model)
+				u.ghosts=u.ghosts or {}
+				spec.ghost=u.ghosts[r.key]
+			end
+		end
 		if mode=="studio" then u.pos=V(0,4,0) end
 		if practice and #list==1 and mode=="hide_seek" then u.role="Hider" u.prop=1 end
 		if practice and #list==1 and mode=="murder_mystery" then u.role="Sheriff" end
@@ -213,9 +222,16 @@ local function race(r,u,t)
 		u.began=t
 		u.checkTime=t
 	end
-	if r.spec.map==3 and u.step%3==0 and math.sin(t*2.4)> .68 and (u.pos-path[u.step]).Magnitude<4 then reset(u) return end
+	local now=workspace:GetServerTimeNow()
+	if Motion.hot(u.step,r.spec.map,now) and (u.pos-path[u.step]).Magnitude<4 then reset(u) return end
+	local ms=math.floor((t-u.began)*1000)
+	if r.spec.steps and #u.samples<900 and (#u.samples==0 or ms-u.samples[#u.samples][1]>=110) then
+		local x=u.pos*10
+		table.insert(u.samples,{ms,math.round(x.X),math.round(x.Y),math.round(x.Z)})
+	end
 	local goal=path[u.step+1]
 	if not goal then return end
+	if Motion.moves(u.step+1,r.spec.map,#path) then goal+=Motion.offset(u.step+1,r.spec.map,now) end
 	local d=u.pos-goal
 	local _,hum=rig(u)
 	if math.abs(d.X)<4.3 and math.abs(d.Z)<4.3 and d.Y>1 and d.Y<4.8
@@ -225,7 +241,10 @@ local function race(r,u,t)
 		if u.step%4==1 then u.save=u.step end
 		if u.step==#path then
 			local elapsed=math.ceil((t-u.began)*100)/100
-			reward(u,("Finish  %.2f s"):format(elapsed),if r.spec.map==2 then 30 else 20,elapsed)
+			if r.spec.steps and #u.samples<900 and elapsed<(u.data.records[r.key] or math.huge) then
+				u.ghosts[r.key]=u.samples
+			end
+			reward(u,("Finish  %.2f s"):format(elapsed),if r.spec.map==3 then 45 elseif r.spec.map==2 then 30 else 20,elapsed)
 		end
 	end
 end
@@ -293,6 +312,7 @@ end
 local function update(r,t,dt)
 	local mode=r.spec.mode
 	local elapsed=t-r.started
+	if r.movers then Motion.step(r.movers,r.spec.map,workspace:GetServerTimeNow()) end
 	r.duration=r.spec.duration or if mode=="hide_seek" then 105 else 135
 	for _,u in table.clone(r.players) do
 		local root,hum=rig(u)
@@ -335,8 +355,8 @@ local function update(r,t,dt)
 			remaining=math.ceil(r.duration-elapsed),wave=r.wave,enemies=r.enemies,hp=u.hp,maxHP=u.maxHP,
 			ammo=u.ammo,mag=u.mag,reload=math.max(0,u.reload-t),pulse=math.max(0,u.nextPulse-t),
 			down=if u.bleed then math.max(0,u.bleed-t) else nil,
-			alert=if t<u.burn then "BURN" elseif t<u.chill then "FROST" elseif t<u.poison then "TOXIC" elseif t<u.shock then "SHOCK" else nil,
-			hazard=if mode=="parkour" and r.spec.map==3 then math.sin(t*2.4)>.68 else false,
+			storm=r.storm,alert=if r.warning then r.warning elseif t<u.burn then "BURN" elseif t<u.chill then "FROST" elseif t<u.poison then "TOXIC" elseif t<u.shock then "SHOCK" else nil,
+			hazard=if mode=="parkour" and r.spec.map==3 then Motion.hot(3,3,workspace:GetServerTimeNow()) else false,
 			kills=u.kills,step=u.step,people=people,upgrade=u.upgrade,rest=r.intermission and math.ceil(r.intermission-t)})
 	end
 end
@@ -410,8 +430,8 @@ local function request(player,cmd,i,j,k)
 		Charts.get(key,boards()[key] or {},function(rows,source)
 			if users[player] then send(u,"charts",rows,source,A[i].maps[j]) end
 		end)
-	elseif cmd=="catalog" then send(u,"catalog",Workshop.list(player))
-	elseif cmd=="approve" or cmd=="remove" or cmd=="like" or cmd=="dislike" or cmd=="report" or cmd=="visit" or cmd=="inspect" then
+	elseif cmd=="catalog" then send(u,"catalog",Workshop.list(player,u.data.favorites))
+	elseif cmd=="favorite" or cmd=="approve" or cmd=="remove" or cmd=="like" or cmd=="dislike" or cmd=="report" or cmd=="visit" or cmd=="inspect" then
 		local design=Workshop.action(u,cmd,i)
 		if design then
 			local members={u}
@@ -421,7 +441,7 @@ local function request(player,cmd,i,j,k)
 				members=table.clone(u.crew)
 			end
 			begin(members,design.mode,1,design)
-		else send(u,"catalog",Workshop.list(player)) end
+		else send(u,"catalog",Workshop.list(player,u.data.favorites)) end
 	elseif cmd=="equip" or cmd=="crate" then
 		local msg=if cmd=="equip" then Progress.buy(u.data,i) else Progress.crate(u.data)
 		Progress.equip(player,u.data)

@@ -4,6 +4,7 @@ local A=require(script.Parent.Activities)
 local V,F,R=Vector3.new,CFrame.new,CFrame.Angles
 local pi=math.pi
 local Arena={}
+local Motion=require(script.Parent.RouteMotion)
 local Venues=require(script.Parent.Venues)
 local B=require(script.Parent.Blueprint)
 local function pad(g,c,size,label)
@@ -74,11 +75,15 @@ function Arena.build(spec,draw)
 	if spec.steps then
 		local path=A.route(spec.steps)
 		for i,p in path do
+			local function place(name,frame,fn)
+				local obj=world:place(name,frame,fn)
+				if obj and Motion.moves(i,spec.map,#path) then obj:SetAttribute("MovingIndex",i) end
+			end
 			local label=if i==1 then "START" elseif i==#path then "FINISH" elseif i%4==1 then "SAVE" else nil
 			local color=if label then "gold" elseif i%2==1 then c else "violet"
-			world:place(label or color,base*F(p),function(g) pad(g,color,if label then 10 else 8,label) end)
-			if spec.map==3 and i%3==0 then
-				world:place("Danger",base*F(p),function(g)
+			place(label or color,base*F(p),function(g) pad(g,color,if label then 10 else 8,label) end)
+			if spec.map==3 and i%3==0 and i%4~=1 then
+				place("Danger",base*F(p),function(g)
 					g:ring(F(0,.13,0),2.96,3.41,.05,"!red",16)
 					g:label(F(0,-1.45,4.08),6,1.2,"PULSE","white")
 				end)
@@ -86,7 +91,7 @@ function Arena.build(spec,draw)
 			if draw and path[i+1] then
 				local v=path[i+1]-p
 				local f=base*F(p)*R(0,math.atan2(-v.X,-v.Z),0)
-				world:place("Chevron",f,function(g)
+				place("Chevron",f,function(g)
 					for _,s in {-1,1} do
 						g:box(F(s*.94,.04,0)*R(0,s*.6,0),.52,.06,3.4,"white")
 					end
@@ -141,6 +146,13 @@ function Arena.build(spec,draw)
 			end
 		end)
 		if spec.mode=="zombie_survival" then
+			world:place("Reactor",base,function(g)
+				local inner,outer=if spec.map==1 then .2 else 24.3,if spec.map==1 then 10 else 31.7
+				for i=1,5 do
+					local radius=inner+(outer-inner-.24)*(i-1)/4
+					g:ring(F(0,.1,0),radius,radius+.24,.055,"!sky",48)
+				end
+			end)
 			for _,s in {-1,1} do
 				world:place("Medic",base*F(s*34,0,if spec.map==1 then 9 else -21),function(g)
 					g:disc(F(0,.16,0),4,.32,"teal",14)

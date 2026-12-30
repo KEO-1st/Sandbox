@@ -197,12 +197,17 @@ function board.show(p,key,data,boards,crew,offer,catalog,go,send,close,result)
 		for i,item in catalog do
 			local y=(i-1)*104
 			local row=box(sc,"Map"..i,0,y,640,97,deep)
-			title(row,13,8,580,A[item.mode].title.."   /   "..item.author..(if item.review then "   •  in review" else ""),17)
-			text(row,14,49,230,27,item.count.." pieces   "..item.plays.." plays   "..item.likes.." votes",13,dim)
-			local options=if item.review then {"inspect","approve","remove"} else {"visit","like","dislike","report"}
+			local thumb=box(row,"Plan",8,8,80,80,ink)
+			for j,piece in item.plan do
+				local x,z,w,d=table.unpack(piece)
+				box(thumb,"Tile"..j,40+(x-48-w/2)*.68,40+(z-48-d/2)*.68,math.max(2,w*.68),math.max(2,d*.68),if j%2==1 then mint else gold)
+			end
+			title(row,102,4,315,A[item.mode].title.."   /   "..item.author..(if item.review then "   •  in review" else ""),17)
+			text(row,416,5,220,27,item.count.." pieces   "..item.plays.." plays   "..item.likes.." votes",13,dim)
+			local options=if item.review then {"inspect","approve","remove"} else {"visit","favorite","like","dislike","report"}
 			if item.moderator and not item.review then table.insert(options,"remove") end
 			for n,cmd in options do
-				button(row,cmd,236+(n-1)*79,44,75,39,cmd,if n==1 then mint else K.line,function() send(cmd,item.id) end)
+				button(row,cmd,102+(n-1)*89,44,84,39,if cmd=="favorite" then (if item.favorite then "Starred" else "Star") else cmd,if n==1 then mint elseif cmd=="favorite" and item.favorite then gold else K.line,function() send(cmd,item.id) end)
 			end
 		end
 	elseif key=="settings" then

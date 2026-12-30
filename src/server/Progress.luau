@@ -7,6 +7,7 @@ function P.init(d)
 	d.stats=d.stats or {kills=0,damage=0,revives=0}
 	d.history=d.history or {}
 	d.stamps=d.stamps or {}
+	d.favorites=d.favorites or {}
 	d.streak=d.streak or 0
 	d.weekModes=d.weekModes or {}
 	d.settings=d.settings or {music=60,effects=80,ambient=45,motion=1,contrast=0}

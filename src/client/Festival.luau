@@ -165,7 +165,7 @@ local function update(s)
 	hp.BackgroundColor3=C(if s.hp<30 then pink else mint)
 	if mode=="parkour" then
 		title.Text=("%s    /    %.2f s"):format(if active.practice then "Test run" else A[mode].maps[active.map],s.seconds)
-		caption.Text=if s.seconds==0 then "Move forward to start" else ("Jump  %d / %d    •    Follow the arrows"):format(s.step-1,if active.nodes then #active.nodes-1 else #active.steps)
+		caption.Text=if s.seconds==0 then (if active.ghost then "Race your mint ghost" else "Move forward to start") else ("Jump  %d / %d    •    Follow the arrows"):format(s.step-1,if active.nodes then #active.nodes-1 else #active.steps)
 	elseif mode=="studio" then
 		return
 	elseif mode=="zombie_survival" then

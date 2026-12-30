@@ -13,6 +13,9 @@ local camera=workspace.CurrentCamera
 local library=Instance.new("Folder")
 local templates={}
 local world=Geometry.new(library,true,false)
+local Replay=require(script.Parent.Replay)
+local Motion=require(Shared.RouteMotion)
+local ghost,movers,stamp
 local current,scene,state,hand
 local actors,props,hidden={},{},{}
 local function model(id,fn)
@@ -95,6 +98,7 @@ local function schedule(fn)
 end
 function Stage.clear(switching)
 	current,state,hand=nil,nil,nil
+	ghost,movers=nil,nil
 	for _,items in hidden do
 		for obj,v in items do
 			if not obj.Parent then continue end
@@ -125,6 +129,7 @@ function Stage.begin(spec,role)
 	scene.Name="FestivalArt"
 	scene.Parent=workspace
 	local holder=scene
+	ghost=Replay.spawn(holder,spec)
 	if spec.mode=="studio" then
 		camera.CameraType=Enum.CameraType.Scriptable
 		local focus=spec.origin
@@ -152,6 +157,7 @@ function Stage.begin(spec,role)
 		local art=Arena.build(spec,true)
 		if scene~=holder then dispose(art) return end
 		art.Parent=holder
+		if spec.steps then movers=Motion.index(art) end
 	end)
 end
 function Stage.rebuild(spec)
@@ -197,7 +203,19 @@ function Stage.hit(id,pos,blade)
 end
 function Stage.update(packet)
 	if not current then return end
+	local circuit=scene:FindFirstChild("Circuit")
+	local reactor=circuit and circuit:FindFirstChild("Reactor")
+	if reactor and packet.storm and reactor:GetAttribute("Phase")~=packet.storm then
+		reactor:SetAttribute("Phase",packet.storm)
+		for _,part in reactor:GetChildren() do
+			if part:IsA("BasePart") then
+				part.Color=Color3.fromHex(({Safe="54CAFF",Charging="FFBE26",Live="FF2255"})[packet.storm])
+				part.Transparency=if packet.storm=="Safe" then .68 else 0
+			end
+		end
+	end
 	state=packet
+	stamp=os.clock()
 	local live={}
 	for _,e in packet.enemies do
 		live[e.id]=true
@@ -272,6 +290,8 @@ Run.RenderStepped:Connect(function(dt)
 		if ch.Parent and ch.PrimaryPart then obj:PivotTo(ch.PrimaryPart.CFrame) else obj:Destroy() props[ch]=nil end
 	end
 	if not state then return end
+	if movers then Motion.step(movers,current.map,workspace:GetServerTimeNow()) end
+	if ghost and state.seconds>0 then Replay.step(ghost,state.seconds+os.clock()-stamp) end
 	for _,e in state.enemies do
 		local item=actors[e.id]
 		local pos=current.origin+e.pos+V(0,math.sin(os.clock()*8+e.id)*.19,0)

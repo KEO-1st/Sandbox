@@ -16,6 +16,11 @@ The Blender generator art/encore.py writes encore.blend and EncoreData.luau.
 Mix uses local Roblox sounds. Upload art/audio/Relay.mp3 with experience permission
 before configuring Mix.tracks.lobby. The WAV and continuation stay local.
 
+Switchback and the advanced course have moving pads. Ghosts replay qualifying
+personal bests recorded this session. From wave 2 leave the marked center or
+ring when it flashes amber. Community stars follow the author's current listing.
+Next test a private published server with saves, rankings and low-memory devices.
+
 Work only in this repository on branch `sandbox`. Private origin is KEO-1st/Sandbox.
 From this directory, build with `rojo build -o Sandbox.rbxlx` when Studio is closed.
 Open the generated place, run `rojo serve` and connect to localhost:34872.

@@ -1,5 +1,6 @@
 -- Server-only movement and damage. Use the session collision filter for cover.
 local V=Vector3.new
+local Storm=require(game.ReplicatedStorage.Shared.Storm)
 local Swarm={}
 function Swarm.load(p)
 	p.mag,p.ammo,p.reload,p.speed,p.delay=16,16,0,16,1.55
@@ -62,12 +63,21 @@ local function spawn(r,t)
 	r.spawnAt=t+math.max(.31,1.45-r.wave*.07)
 end
 function Swarm.step(r,t,dt)
+	r.storm,r.warning=nil,nil
+	if r.spec and not r.spec.objects and not r.intermission then
+		local phase,left=Storm.phase(t-r.started,r.wave,r.spec.map)
+		r.storm=phase
+		if phase~="Safe" then
+			r.warning=(if r.spec.map==1 then "Exit center" else "Avoid ring").."  "..(if phase=="Live" then "NOW" else tostring(left))
+		end
+	end
 	for _,p in r.players do
 		if not p.mag then Swarm.load(p) end
 		if p.reload>0 and t>=p.reload then p.ammo=p.mag p.reload=0 end
 		if p.hp>0 and t>=p.nextHeal then
 			p.nextHeal=t+1
 			local dmg=(if t<p.burn then 4 else 0)+(if t<p.poison then 3 else 0)
+			if r.storm=="Live" and Storm.inZone(p.pos,r.spec.map) then dmg+=18 end
 			p.hp=math.clamp(p.hp+(if dmg>0 then -dmg else p.regen),0,p.maxHP)
 			if r.spec and t>p.med then
 				for _,v in r.medkits or {} do

@@ -3,7 +3,7 @@ assert(game:GetService("RunService"):IsStudio())
 local server=game.ServerScriptService.Server:Clone()
 local shared=game.ReplicatedStorage.Shared:Clone()
 shared.Parent=server
-for _,name in {"Workshop","Progress"} do
+for _,name in {"Workshop","Progress","Swarm"} do
 	server[name].Source=server[name].Source:gsub("game%.ReplicatedStorage%.Shared","script.Parent.Shared")
 end
 local B=require(shared.Blueprint)
@@ -50,6 +50,11 @@ local function test()
 	W.action(u,"approve",listing.id)
 	check(#W.action(u,"visit",listing.id).objects==3,"visit")
 	W.action(u,"like",listing.id) W.action(u,"like",listing.id)
+	W.action(u,"favorite",listing.id)
+	local starred=W.list(p,d.favorites)[1]
+	check(starred.favorite and #starred.plan==3,"star and preview")
+	W.action(u,"favorite",listing.id)
+	check(not W.list(p,d.favorites)[1].favorite,"unstar")
 	check(W.list(p)[1].likes==1,"single vote")
 	W.change(u,"undo")
 	for _,mode in {"parkour","murder_mystery","hide_seek","zombie_survival"} do
@@ -74,6 +79,18 @@ local function test()
 	S.step(r,6,.05)
 	check(fighter.ammo==16,"reload")
 	check(S.pulse(r,fighter,7) and e.stun==10 and not S.pulse(r,fighter,8),"pulse cooldown")
+	r.wave,r.started,r.spec=2,0,{map=1}
+	e.stun=40
+	S.step(r,15,.05)
+	check(r.storm=="Charging" and fighter.hp==100,"warn before damage")
+	S.step(r,17,.05)
+	check(r.storm=="Live" and fighter.hp==82,"core hit")
+	r.spec.map=2
+	S.step(r,27,.05)
+	check(r.storm=="Live" and fighter.hp==82,"outer ring safe center")
+	fighter.pos=Vector3.new(28,0,0)
+	S.step(r,41,.05)
+	check(fighter.hp==64,"outer ring hit")
 end
 local ok,msg=pcall(test)
 server:Destroy()

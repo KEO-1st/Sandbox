@@ -75,14 +75,27 @@ function W.submit(u)
 	pending[id]={id=nextId,author=u.player.Name,user=id,draft=draft,likes=0,plays=0,votes={},reports={}}
 	return "Submitted for server review"
 end
-function W.list(p)
+function W.list(p,favorites)
 	local rows={}
 	local function add(m,review)
-		table.insert(rows,{id=m.id,author=m.author,mode=m.draft.mode,count=#m.draft.objects,plays=m.plays,likes=m.likes,
+		local plan={}
+		for i,a in m.draft.objects do
+			local part=B.parts[a[1]]
+			local w,h=part[2],part[4]
+			if a[5]%2==1 then w,h=h,w end
+			plan[i]={a[2],a[4],w,h}
+		end
+		table.insert(rows,{plan=plan,favorite=favorites and favorites[tostring(m.user)],id=m.id,author=m.author,mode=m.draft.mode,count=#m.draft.objects,plays=m.plays,likes=m.likes,
 			review=review,moderator=mod(p),vote=m.votes[p.UserId]})
 	end
 	for _,m in published do add(m,false) end
 	if mod(p) then for _,m in pending do add(m,true) end end
+	table.sort(rows,function(a,b)
+		if a.review~=b.review then return a.review end
+		if a.favorite~=b.favorite then return a.favorite==true end
+		if a.likes~=b.likes then return a.likes>b.likes end
+		return a.id>b.id
+	end)
 	return rows
 end
 function W.action(u,cmd,id)
@@ -101,6 +114,15 @@ function W.action(u,cmd,id)
 	for key,m in published do
 		if id~=m.id then continue end
 		if cmd=="visit" then m.plays+=1 return clone(m.draft)
+		elseif cmd=="favorite" then
+			local favorites=u.data.favorites
+			local author=tostring(key)
+			if favorites[author] then favorites[author]=nil
+			else
+				local count=0
+				for _ in favorites do count+=1 end
+				if count<100 then favorites[author]=true end
+			end
 		elseif cmd=="like" or cmd=="dislike" then
 			local v=if cmd=="like" then 1 else -1
 			m.likes+=v-(m.votes[p.UserId] or 0)

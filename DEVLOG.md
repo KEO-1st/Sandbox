@@ -1,3 +1,15 @@
+# 2026-12-30 | Moving courses, reactor zones and map previews
+
+R15 automated runs completed Halo Steps in 14.90s and Switchback in 23.12s.
+Confirmed the personal best ghost moved on replay. Added server-timed moving pads,
+survival damage zones, creator stars and floor-plan cards. Solo Play showed the
+wave 2 warning and a starred ten-piece snapshot. Studio passed 29 foundation and
+33 Relay checks, Arcade (nine layouts and wave simulation), and three scripted
+clients completing two social rounds, invites and trio entry. Lobby sampled 5313
+ground and 197 upper points, 60.4 FPS average and 17.94ms p95 over 180 frames
+at 1072x596. Studio still logged an asset type warning for 203785492, absent
+from src. Live persistence, mobile, full revive and balance tests remain open.
+
 # 2026-12-30 | Arenas, skyline and team entry
 
 Varied world silhouettes, extended falls, added ambient effects and mode-specific venues.
