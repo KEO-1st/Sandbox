@@ -12,10 +12,16 @@ local stage=0
 local target
 local function report(name,value) test:FireServer(name,value) end
 remote.OnClientEvent:Connect(function(cmd,spec,role)
-	if cmd=="begin" then
+	if cmd=="offer" and role=="invite" then
+		task.wait(.25)
+		remote:FireServer("accept",spec)
+	elseif cmd=="crew" and #spec==3 and spec[1]==player.UserId then
+		task.wait(.42)
+		remote:FireServer("join","zombie_survival",1,true)
+	elseif cmd=="begin" then
 		stage+=1
 		if spec.mode=="zombie_survival" then
-			task.delay(2,function()
+			task.delay(5,function()
 				local scene=workspace:FindFirstChild("FestivalArt")
 				if scene and scene:FindFirstChild("Circuit") and scene:FindFirstChild("Comet") then
 					remote:FireServer("fire",false)
@@ -25,6 +31,11 @@ remote.OnClientEvent:Connect(function(cmd,spec,role)
 			return
 		end
 		report("role",role)
+		task.delay(1.4,function()
+			local cam=workspace.CurrentCamera
+			cam.CameraType=Enum.CameraType.Scriptable
+			cam.CFrame=CFrame.lookAt(spec.origin+Vector3.new(9,14,12),spec.origin+Vector3.new(4,2,0))
+		end)
 		local x=if role=="Murderer" or role=="Seeker" then 0 elseif role=="Innocent" then 11 elseif role=="Sheriff" then 3 else 4
 		target=spec.origin+Vector3.new(x,3.5,0)
 		task.spawn(function()
@@ -56,8 +67,12 @@ task.spawn(function()
 		end
 	end
 end)
-test.OnClientEvent:Connect(function(mode)
-	remote:FireServer("join",mode,1,true)
+test.OnClientEvent:Connect(function(mode,ids)
+	if mode=="party" then
+		remote:FireServer("invite",ids[1])
+		task.wait(3.5)
+		remote:FireServer("invite",ids[2])
+	else remote:FireServer("join",mode,1,true) end
 end)
 repeat task.wait(.5) until player.PlayerGui:FindFirstChild("Skyburst") and player.PlayerGui.Skyburst.Bar.Coins.Text:find("0")
 report("ready",true)
@@ -89,12 +104,15 @@ test.OnServerEvent:Connect(function(p,cmd,value)
 	for _,v in status do if v==value then n+=1 end end
 	if n~=3 then return end
 	if stage==3 then
-		if #roles==6 then finish("PASS 3 clients, 2 rounds and trio entry: "..table.concat(roles,", ")) else finish("FAIL roles") end
+		if #roles==6 then finish("PASS 3 clients, 2 rounds, invitations and trio entry: "..table.concat(roles,", ")) else finish("FAIL roles") end
 		return
 	end
 	stage+=1
 	task.wait(2)
-	test:FireAllClients(if stage==1 then "murder_mystery" elseif stage==2 then "hide_seek" else "zombie_survival")
+	if stage==3 then
+		local group=game.Players:GetPlayers()
+		test:FireClient(group[1],"party",{group[2].UserId,group[3].UserId})
+	else test:FireAllClients(if stage==1 then "murder_mystery" else "hide_seek") end
 end)
 ]=]
 client.Parent=game.StarterPlayer.StarterPlayerScripts

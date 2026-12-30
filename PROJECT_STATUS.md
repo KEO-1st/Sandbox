@@ -2,7 +2,7 @@
 
 Build with rojo build -o SkyburstRelay.rbxlx. Press Play, then M or the bottom dock.
 F auto-targets, click aims, Q uses a blade or changes prop, R reloads or resets, E
-stuns, T rescues. Party and discovery are server-local. Temporary swaps exchange
+stuns, T rescues. Parties and map listings are server-local. A leader can take the party into an approved map. Temporary swaps exchange
 appearances only. Studio keeps session data. Cloud saves and mesh budgets need live tests.
 
 Creator Yard has one draft per player. Click the grid, adjust Y, place copies or select
@@ -10,7 +10,7 @@ with Prev/Next, then Move or Delete. WASD flies, Q/E adjusts altitude. Place rac
 in route order. Submit creates a separate snapshot. Owner moderation is available
 for user-owned experiences, or positive user IDs in Studio. Listings expire with the server.
 Run node tools/check.mjs in Edit plus tests/Arcade.luau, Relay.luau and Multiplayer.luau.
-The last test starts three Studio clients. See review/relay. No paid purchases enabled.
+The last test starts three Studio clients and accepts invites. Global chart writes require a live server. See review/relay. No paid purchases enabled.
 
 The Blender generator art/encore.py writes encore.blend and EncoreData.luau.
 Mix uses local Roblox sounds. Upload art/audio/Relay.mp3 with experience permission

@@ -4,6 +4,7 @@ local A=require(script.Parent.Activities)
 local V,F,R=Vector3.new,CFrame.new,CFrame.Angles
 local pi=math.pi
 local Arena={}
+local Venues=require(script.Parent.Venues)
 local B=require(script.Parent.Blueprint)
 local function pad(g,c,size,label)
 	g:hit(F(0,-1,0),size,2,size)
@@ -26,7 +27,12 @@ local function pad(g,c,size,label)
 	end
 end
 function Arena.prop(g,i)
-	if i==1 then
+	if i==4 then
+		g:disc(F(0,-1.8,0),1.52,2.4,"grape",10)
+		g:disc(F(0,-.4,0),1.97,.45,"gold",12)
+		g:ball(F(0,.7,0),1.86,1.86,1.86,"pink",9)
+		g:ring(F(0,.66,0),1.8,2.05,.19,"!cyan",12)
+	elseif i==1 then
 		g:disc(F(0,-1.9,0),1.37,2.2,"sand",12,1.66)
 		g:disc(F(0,-.8,0),1.83,.53,"white",12)
 		for j=1,6 do
@@ -63,6 +69,7 @@ function Arena.build(spec,draw)
 	local world=Geometry.new(root,draw,not draw)
 	local base=F(spec.origin)
 	local c=if spec.map==2 then "orange" else "sky"
+	Venues.decorate(world,base,spec)
 	if spec.objects then B.scene(world,spec) return root end
 	if spec.steps then
 		local path=A.route(spec.steps)
@@ -150,6 +157,7 @@ function Arena.build(spec,draw)
 		else
 			for j,cf in Arena.layout(spec.map) do
 				world:place("Booth",base*cf,function(g)
+					Venues.booth(g,spec)
 					g:hit(F(0,5,0),13,10,4)
 					g:box(F(0,5,0),13,10,4,"plum",.7)
 					g:box(F(0,10,0),14,.79,5,c,.85)
@@ -159,7 +167,9 @@ function Arena.build(spec,draw)
 					end
 				end)
 				for k=1,3 do
-					world:place("Prop"..k,base*cf*F(k*6-12,3,6),function(g) Arena.prop(g,k) end)
+					if spec.mode=="murder_mystery" and k~=2 then continue end
+					local prop=if spec.map==2 and k==1 then 4 else k
+					world:place("Prop"..prop,base*cf*F(k*6-12,3,6),function(g) Arena.prop(g,prop) end)
 				end
 			end
 		end

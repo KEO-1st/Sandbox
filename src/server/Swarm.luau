@@ -1,4 +1,4 @@
--- Server-only movement and damage. The arena has no internal walls.
+-- Server-only movement and damage. Use the session collision filter for cover.
 local V=Vector3.new
 local Swarm={}
 function Swarm.load(p)
@@ -107,10 +107,15 @@ function Swarm.step(r,t,dt)
 			if offset.Magnitude>0 then
 				e.dir=offset.Unit
 				if offset.Magnitude>2.6*e.size then
-					e.pos+=e.dir*dt*math.min(15,5+r.wave*.64+(if e.kind=="Electric" then 4 else 0))/math.sqrt(e.size)
+					local dir=e.dir
+					if r.params and workspace:Raycast(r.spec.origin+e.pos,dir*3,r.params) then
+						dir=Vector3.new(dir.Z,0,-dir.X)
+						if workspace:Raycast(r.spec.origin+e.pos,dir*2,r.params) then dir=-dir end
+					end
+					e.pos+=dir*dt*math.min(15,5+r.wave*.64+(if e.kind=="Electric" then 4 else 0))/math.sqrt(e.size)
 				end
 			end
-			if d<(if e.kind=="Toxic" then 10 else 4.2*e.size) and e.attack<=t then
+			if d<(if e.kind=="Toxic" then 10 else 4.2*e.size) and e.attack<=t and (not r.params or not workspace:Raycast(r.spec.origin+e.pos,target.pos-e.pos,r.params)) then
 				target.hp=math.max(0,target.hp-math.ceil((8+r.wave*.6)*e.size))
 				if e.kind=="Frost" then target.chill=t+2
 				elseif e.kind=="Fire" then target.burn=t+4

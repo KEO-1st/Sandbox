@@ -10,7 +10,7 @@ local ink,white,mint,pink,dim,deep,gold=K.ink,K.white,K.mint,K.pink,K.dim,K.deep
 local nav={{"all","Discover"},{"locker","Locker"},{"market","Shop"},{"missions","Goals"},{"crew","Party"},{"studio","Create"},{"catalog","Community"},{"settings","Settings"}}
 local tint={mint,pink,gold,"B79CFF"}
 local art={{"RUN","SOLO","156987","163255","➚"},{"SURVIVE","1–3","9C3252","42244B","✦"},{"DEDUCE","3+","B1532A","522944","?"},{"BLEND IN","2+","704CBB","382161","◎"}}
-local board={}
+local board={scores={}}
 local slot,inspect=1,nil
 local function button(p,name,x,y,w,h,label,c,fn)
 	return box(p,name,x,y,w,h,c,label,14,if c==deep or c==K.line then white else ink,fn)
@@ -47,7 +47,7 @@ function board.show(p,key,data,boards,crew,offer,catalog,go,send,close,result)
 	end
 	btn("Close",793,16,43,36,"×",K.line,close)
 	local xp=data.xp or 0
-	title(p,184,17,282,if attr then attr.title elseif key=="all" then "Find your next round" else ({locker="Locker",missions="Goals",crew="Crew",settings="Settings",catalog="Community",result="Round report"})[key] or "Relay",22)
+	title(p,184,17,282,if attr then attr.title elseif key=="all" then "Find your next round" else ({locker="Locker",missions="Goals",crew="Crew",settings="Settings",catalog="Community",charts="Leaderboard",result="Round report"})[key] or "Relay",22)
 	text(p,480,15,184,23,me.DisplayName.."    LV "..Collection.level(xp),13,white)
 	K.meter(p,480,44,172,xp%100/100,mint)
 	box(p,"Wallet",669,17,111,35,deep,(data.coins or 0).."   ◆",17,gold)
@@ -70,7 +70,7 @@ function board.show(p,key,data,boards,crew,offer,catalog,go,send,close,result)
 			title(tile,15,42,246,row.title,29)
 			text(tile,16,84,210,20,modes[id].displayName,15,tint[i])
 			text(tile,16,111,230,19,style[2].."    /    "..#row.maps.." maps",12,white)
-			local mark=box(tile,"Badge",235,36,57,57,ink,({"»","+","?","% "})[i],34,tint[i])
+			local mark=box(tile,"Badge",235,36,57,57,ink,({"»","+","?","!"})[i],34,tint[i])
 			mark.Rotation=10
 			local edge=Instance.new("UIStroke",mark)
 			edge.ApplyStrokeMode=Enum.ApplyStrokeMode.Border
@@ -88,7 +88,7 @@ function board.show(p,key,data,boards,crew,offer,catalog,go,send,close,result)
 			local lead=boards[id] and boards[id][1]
 			local row=box(p,id,183,y,646,93,deep)
 			local c=tint[i]
-			box(row,"Number",10,11,53,69,c,"0"..i,23,ink)
+			button(row,"Number",10,11,53,69,"0"..i.."\nRanks",c,function() send("charts",key,i) end)
 			title(row,78,9,285,name,20)
 			text(row,78,39,351,20,if key=="parkour" then ({"Easy","Advanced","Expert   •   avoid red pulses"})[i] else attr.min.."–"..attr.max.." players",13,c)
 			text(row,78,61,368,21,"Best  "..(if best then best..unit else "—").."    /    Server  "..(if lead then lead[1].." "..lead[2]..unit else "—"),12,dim)
@@ -96,6 +96,14 @@ function board.show(p,key,data,boards,crew,offer,catalog,go,send,close,result)
 			button(row,"Play"..i,443,20,if party then 86 else 183,54,if attr.min>1 then "Queue" else "Solo",c,function() send("join",key,i) end)
 			if party then button(row,"Team",535,20,96,54,"Team",K.line,function() send("join",key,i,true) end) end
 		end
+	elseif key=="charts" then
+		title(p,185,90,619,board.course.."    /    "..board.source,22,mint)
+		if #board.scores==0 then info(185,153,"No records yet. Set the first score.") end
+		for i=1,math.min(6,#board.scores) do
+			local row=board.scores[i]
+			box(p,"Rank"..i,185,100+i*44,630,40,deep,i.."     /     "..row[1].."          "..row[2],16,if i==1 then gold else white)
+		end
+		btn("Back",185,391,236,44,"Return to playlists",mint,function() go("all") end)
 	elseif key=="locker" then
 		local card=box(p,"Look",182,78,245,326,white)
 		K.gradient(card,"4C519B","172C52",80)
@@ -183,7 +191,7 @@ function board.show(p,key,data,boards,crew,offer,catalog,go,send,close,result)
 		btn("Build",183,347,305,57,"Open editor",mint,function() send("build") end)
 		btn("Browse",501,347,323,57,"Browse server maps",deep,function() go("catalog") end)
 	elseif key=="catalog" then
-		info(185,65,"SERVER MAPS    /    Moderated snapshots   •   Private playtests")
+		info(185,65,"SERVER MAPS    /    Visit solo or bring your party    •    Unranked")
 		local sc=list(p)
 		if #catalog==0 then text(sc,2,32,598,40,"No approved maps yet. Submit a draft from Creator Yard.",16,dim) end
 		for i,item in catalog do

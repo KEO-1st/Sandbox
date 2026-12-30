@@ -75,7 +75,7 @@ return function(world)
 			if j%8==3 then
 				for k=-3,3 do
 					local z=k*2.35
-					local bottom=cf*V(0,0,z)+center.Unit*11-V(0,75+10*sin(k),0)
+					local bottom=cf*V(0,0,z)+center.Unit*11-V(0,212+10*sin(k),0)
 					local lip=cf*V(0,.42,z)
 					if k==0 then
 						local spring=F(lip-center.Unit*13)

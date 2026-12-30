@@ -1,7 +1,6 @@
 local Players=game:GetService("Players")
 local RS=game:GetService("ReplicatedStorage")
 local A=require(RS.Shared.Activities)
-local modes=require(RS.Shared.Content).modes
 local Stage=require(script.Parent.Stage)
 local remote=RS:WaitForChild("Festival")
 local player=Players.LocalPlayer
@@ -20,8 +19,7 @@ local City=require(script.Parent.City)
 local Collection=require(RS.Shared.Collection)
 local box,pin=K.box,K.pin
 ink,cream,mint,pink,slate,gold=K.ink,K.white,K.mint,K.pink,K.line,K.gold
-local crew,offer,catalog,result={},{},{},nil
-offer=nil
+local crew,offer,catalog,result={},nil,{},nil
 local scales={}
 local function scale(o)
 	table.insert(scales,Instance.new("UIScale",o))
@@ -216,6 +214,7 @@ return function()
 			offer={id=a,kind=b,name=c}
 			toast(c.." sent a "..b.." request")
 			if menu=="crew" then render(menu,nil,true) end
+		elseif cmd=="charts" then Dashboard.scores=a Dashboard.source=b Dashboard.course=c render("charts")
 		elseif cmd=="catalog" then catalog=a if menu=="catalog" then render(menu,nil,true) end
 		elseif cmd=="design" and mode=="studio" and active then active=a Stage.rebuild(a) Atelier.update(a)
 		elseif cmd=="queue" then

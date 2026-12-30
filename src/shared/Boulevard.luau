@@ -25,6 +25,20 @@ local function arcade(g)
 	g:disc(F(0,93,0),1.7,16,"gold",10,.26)
 	g:ball(F(0,101,0),1.2,1.2,1.2,"!pink")
 end
+local function spire(g)
+	g:box(F(0,52,0),24,106,23,"glass",4)
+	g:box(F(0,108,0),19,11,17,"white",2)
+	g:disc(F(0,122,0),8,18,"teal",10,1)
+	g:disc(F(0,134,0),.81,10,"!pink",6,.34)
+	for i=0,3 do
+		local f=A(0,i*pi/2,0)
+		g:box(f*F(-6,60,12.1),1.3,91,1.5,"white")
+		g:box(f*F(6,60,12.1),1.3,94,1.5,"!cyan")
+		for j=1,5 do
+			g:box(f*F(0,22+j*15,12),14,.88,1,"steel")
+		end
+	end
+end
 local function radio(g)
 	g:disc(F(0,0,0),12,1.2,"ink",26)
 	g:ring(F(0,.6,0),10,12,.58,"!gold",26)
@@ -50,10 +64,12 @@ return function(w)
 		w:place("Tempo FM",F(s*36,29,-38)*A(0,-s*.45,-s*.08),board)
 		w:place("Tempo FM",F(s*26,25,88)*A(0,-s*1.45,.03),board)
 	end
-	for j=1,32 do
-		local a=j*pi/16
-		local r=425+85*math.sin(7*a)
-		w:place("Crown",F(r*math.sin(a),-195,r*math.cos(a)),arcade)
+	for j=1,38 do
+		local a=j*pi/19
+		local r=456+89*math.sin(7*a)
+		local slender=j%3~=0
+		local item=w:place(if slender then "Spire" else "Crown",F(r*math.sin(a),-197,r*math.cos(a))*A(0,a,0),if slender then spire else arcade)
+		if item then item:ScaleTo((if slender then 1.33 else 1.96)+math.sin(j*8.3)*.52) end
 	end
 	w:place("Tempo",F(0,22,-35),radio)
 	w:place("Tempo",F(-184,28,24)*A(0,1.45,0),radio)

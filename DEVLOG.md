@@ -1,3 +1,12 @@
+# 2026-12-30 | Arenas, skyline and team entry
+
+Varied world silhouettes, extended falls, added ambient effects and mode-specific venues.
+Implemented optional global charts with server fallback and unranked hosted snapshot visits.
+Studio multiplayer ran social rounds, invitation acceptance and trio survival entry.
+Local chart UI, Halo Steps (14.90 s), 251,123 lobby triangles, 60.2 FPS at 1072x596
+over 180 frames. Verified 42 sources, Arcade, 27 Relay and 29 foundation checks.
+Live rankings and group visits to community content need separate verification.
+
 # 2026-12-30 | Relay
 
 Replaced activity screens, built the wardrobe and Blender wearables, added settings,

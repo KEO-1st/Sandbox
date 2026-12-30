@@ -23,7 +23,7 @@ function Stage.prepare()
 		model(name,function(g) sculpt(g,name,F(),1) end)
 	end
 	Looks.start(templates)
-	for i=1,3 do model(i.."Prop",function(g) Arena.prop(g,i) end) end
+	for i=1,4 do model(i.."Prop",function(g) Arena.prop(g,i) end) end
 end
 local function instance(name)
 	local item=templates[name]:Clone()
@@ -134,8 +134,17 @@ function Stage.begin(spec,role)
 	elseif spec.steps or spec.nodes then
 		camera.Focus=F(spec.origin+V(0,3,0))
 		camera.CFrame=CFrame.lookAt(spec.origin+V(0,14,16),spec.origin+V(0,2,-6))
-	elseif spec.mode=="zombie_survival" or role=="Sheriff" then weapon("Comet")
-	elseif role=="Murderer" then weapon("Fin") end
+	else
+		local root=Players.LocalPlayer.Character and Players.LocalPlayer.Character.PrimaryPart
+		if root then
+			local dir=root.Position-spec.origin
+			dir=Vector3.new(dir.X,0,dir.Z)
+			dir=if dir.Magnitude<.1 or dir.Magnitude>60 then Vector3.zAxis else dir.Unit
+			camera.CFrame=CFrame.lookAt(root.Position+dir*8+V(0,5,0),root.Position-dir*5)
+		end
+		if spec.mode=="zombie_survival" or role=="Sheriff" then weapon("Comet")
+		elseif role=="Murderer" then weapon("Fin") end
+	end
 	schedule(function()
 		if scene~=holder then return end
 		unload()

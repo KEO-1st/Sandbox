@@ -6,6 +6,7 @@ local Arena=require(Shared.Arena)
 local modes=require(Shared.Content).modes
 local Profiles=require(script.Parent.Profiles)
 local B=require(Shared.Blueprint)
+local Charts=require(script.Parent.Charts)
 local Workshop=require(script.Parent.Workshop)
 local Progress=require(script.Parent.Progress)
 local Swarm=require(script.Parent.Swarm)
@@ -108,6 +109,7 @@ local function reward(u,text,amount,score)
 		return
 	end
 	local n=Profiles.award(u.data,r.key,amount,score,r.spec.mode=="parkour")
+	Charts.record(u.player,r.key,u.data.records[r.key],r.spec.mode=="parkour")
 	local result=Progress.round(u,r.spec.mode,text,n)
 	leave(u)
 	send(u,"result",result)
@@ -125,6 +127,7 @@ local function begin(list,mode,index,practice)
 		if mode=="parkour" then spec.nodes=B.route(spec.objects) end
 	elseif mode=="parkour" then spec.steps=A.courses[index] end
 	local r={spec=spec,players=list,key=key,slot=slot,serial=0,wave=0,started=os.clock(),enemies={}}
+	r.soloPreview=practice and #list==1
 	r.model=Arena.build(spec,false)
 	r.model.Parent=workspace
 	r.path=spec.nodes or (spec.steps and A.route(spec.steps))
@@ -156,8 +159,9 @@ local function begin(list,mode,index,practice)
 		u.pos=if spec.steps or u.role=="Seeker" then V(0,4,0) else V(math.sin(angle)*39,4,math.cos(angle)*39)
 		if r.path then u.pos=r.path[1]+V(0,4,0) end
 		if mode=="studio" then u.pos=V(0,4,0) end
-		if practice and mode=="hide_seek" then u.role="Hider" u.prop=1 end
-		if practice and mode=="murder_mystery" then u.role="Sheriff" end
+		if practice and #list==1 and mode=="hide_seek" then u.role="Hider" u.prop=1 end
+		if practice and #list==1 and mode=="murder_mystery" then u.role="Sheriff" end
+		if index==2 and u.role=="Hider" then u.prop=4 end
 		if mode=="zombie_survival" then u.pos=V((i-1)*5,4,0) end
 		teleport(u,spec.origin+u.pos)
 		trail(u)
@@ -241,7 +245,7 @@ local function resolve(r,t)
 				reward(u,"Waves cleared  "..cleared,math.min(250,cleared*6+u.kills),cleared)
 			end
 		end
-	elseif not r.spec.practice and (mode=="hide_seek" or mode=="murder_mystery") then
+	elseif not r.soloPreview and (mode=="hide_seek" or mode=="murder_mystery") then
 		if one==0 or others==0 or elapsed>=r.duration then
 			local soloWins=others==0 and one>0
 			for _,u in table.clone(r.players) do
@@ -393,7 +397,7 @@ local function request(player,cmd,i,j,k)
 				end
 			end
 			send(u,"toast","Move within 9 studs of a downed teammate")
-		elseif cmd=="prop" and u.role=="Hider" then u.prop=u.prop%3+1
+		elseif cmd=="prop" and u.role=="Hider" then u.prop=if r.spec.map==2 then (if u.prop==4 then 2 else u.prop+1) else u.prop%3+1
 		elseif cmd=="boost" and u.upgrade and r.intermission then
 			Swarm.upgrade(u,i)
 		end
@@ -401,10 +405,23 @@ local function request(player,cmd,i,j,k)
 	end
 	if cmd=="join" then launch(u,i,j,k)
 	elseif cmd=="invite" or cmd=="swap" or cmd=="accept" or cmd=="disband" then Crew.request(u,cmd,i)
+	elseif cmd=="charts" and type(i)=="string" and modes[i] and type(j)=="number" and A[i].maps[j] then
+		local key=i..j
+		Charts.get(key,boards()[key] or {},function(rows,source)
+			if users[player] then send(u,"charts",rows,source,A[i].maps[j]) end
+		end)
 	elseif cmd=="catalog" then send(u,"catalog",Workshop.list(player))
 	elseif cmd=="approve" or cmd=="remove" or cmd=="like" or cmd=="dislike" or cmd=="report" or cmd=="visit" or cmd=="inspect" then
 		local design=Workshop.action(u,cmd,i)
-		if design then begin({u},design.mode,1,design) else send(u,"catalog",Workshop.list(player)) end
+		if design then
+			local members={u}
+			if cmd=="visit" and u.crew and u.crew[1]==u and #u.crew>1 and design.mode~="parkour" then
+				if #u.crew<A[design.mode].min then send(u,"toast","This map needs more party members") return end
+				for _,v in u.crew do if v.round or v.queue or not rig(v) then send(u,"toast","Party member unavailable") return end end
+				members=table.clone(u.crew)
+			end
+			begin(members,design.mode,1,design)
+		else send(u,"catalog",Workshop.list(player)) end
 	elseif cmd=="equip" or cmd=="crate" then
 		local msg=if cmd=="equip" then Progress.buy(u.data,i) else Progress.crate(u.data)
 		Progress.equip(player,u.data)
