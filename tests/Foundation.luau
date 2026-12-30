@@ -9,7 +9,7 @@ local function test()
 		count += 1
 	end
 	for _, id in { "parkour", "murder_mystery", "hide_seek", "zombie_survival" } do
-		check(content.modes[id] and content.modes[id].enabled == false, id)
+		check(content.modes[id] and content.modes[id].enabled == true, id)
 	end
 	local lamp = content.assets.solace
 	check(lamp.availability == "disabled" and lamp.collision == "none", "lamp preview")

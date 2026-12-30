@@ -34,6 +34,7 @@ function G:place(name,cf,make)
 	self.total+=template.count
 	if #template.model:GetChildren()==0 then return end
 	local obj=template.model:Clone()
+	if self.layer then obj:SetAttribute("Layer",self.layer) end
 	obj:PivotTo(cf)
 	obj.Parent=self.root
 	return obj
@@ -69,6 +70,9 @@ function G:face(c,...)
 	normal=normal.Unit
 	local k=Finish.style(c,normal,(pts[3]-pts[1]).Magnitude)
 	if not glow and (self.group.Name=="Winged high-top" or self.group.Name=="Burst") then k=1 end
+	-- Keep secondary surfaces in the main paint batch on small props.
+	if k==5 and self.group.Name~="Crown" and self.group.Name~="Bowl" then k=1 end
+	if k==3 and self.group.Name~="Avenues" and self.group.Name~="Bowl" and self.group.Name~="Skyburst Crust" then k=1 end
 	local b=self.batches[k]
 	if b and b.n>=3800 then self:finish(b) end
 	if not b or not b.mesh then
@@ -128,8 +132,19 @@ end
 function G:box(cf,w,h,d,c,r)
 	if not self.draw then return end
 	local x,z=w/2,d/2
+	-- Thin markings and inset panels need only their visible plane.
+	if h<=.18 and h*2<math.min(w,d) then
+		local function p(a,b) return cf*V(a,h/2,b) end
+		self:face(c,p(-x,-z),p(-x,z),p(x,z),p(x,-z))
+		return
+	end
+	if d<=.32 and d*2<math.min(w,h) then
+		local function p(a,b) return cf*V(a,b,z) end
+		self:face(c,p(-x,-h/2),p(x,-h/2),p(x,h/2),p(-x,h/2))
+		return
+	end
 	local a,b={},{}
-	local e=math.min(r or 0,x*.95,z*.95)
+	local e=if math.min(x,z)<1.6 then 0 else math.min(r or 0,x*.95,z*.95)
 	local corners=if e>0 then {{-x+e,-z},{x-e,-z},{x,-z+e},{x,z-e},{x-e,z},{-x+e,z},{-x,z-e},{-x,-z+e}}
 		else {{-x,-z},{x,-z},{x,z},{-x,z}}
 	for i,p in corners do
@@ -147,7 +162,11 @@ function G:disc(cf,r,h,c,n,top)
 		lo[i]=cf*(v*r-V(0,h/2,0))
 		hi[i]=cf*(v*(top or r)+V(0,h/2,0))
 	end
-	self:loft(c,lo,hi)
+	if h<=.54 and r>h*2 then
+		local rev={}
+		for i=#hi,1,-1 do table.insert(rev,hi[i]) end
+		self:face(c,table.unpack(rev))
+	else self:loft(c,lo,hi) end
 end
 function G:ring(cf,inner,outer,h,c,n,start,stop)
 	if not self.draw then return end
@@ -158,7 +177,10 @@ function G:ring(cf,inner,outer,h,c,n,start,stop)
 		local dy=V(0,h/2,0)
 		local row={cf*(v*inner-dy),cf*(v*outer-dy),cf*(v*outer+dy),cf*(v*inner+dy)}
 		if last then
-			for j=1,4 do local k=j%4+1 self:face(c,last[j],last[k],row[k],row[j]) end
+			if h<=.18 then self:face(c,last[3],last[4],row[4],row[3])
+			else
+				for j=1,4 do local k=j%4+1 self:face(c,last[j],last[k],row[k],row[j]) end
+			end
 		elseif start then self:face(c,table.unpack(row)) end
 		last=row
 	end
@@ -172,8 +194,9 @@ function G:ball(cf,x,y,z,c,n)
 	if not self.draw then return end
 	n=n or 8
 	local prev
-	for j=0,5 do
-		local t=math.pi*(j/5-.5)*.985
+	local bands=if n<=8 then 3 else 5
+	for j=0,bands do
+		local t=math.pi*(j/bands-.5)*.985
 		local row={}
 		for i=1,n do
 			local a=i*2*pi/n

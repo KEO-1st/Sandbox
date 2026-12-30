@@ -8,8 +8,8 @@ local function arcade(g)
 	for i=0,10 do
 		local r=18.6-i*.19
 		local y=7.4*i+3
-		g:ring(F(0,y,0),r-1.5,r,1.24,"white",24)
-		g:ring(F(0,y-.71,0),r-1.5,r+.1,.22,"gold",24)
+		g:disc(F(0,y,0),r,1.24,"white",18)
+		g:disc(F(0,y-.71,0),r+.1,.35,"gold",18)
 	end
 	for i=1,12 do
 		local f=A(0,i*pi/6,0)

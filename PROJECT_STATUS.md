@@ -1,5 +1,16 @@
 # Sandbox | Skyburst
 
+Play in Studio. Use PLAY or M, or walk through a district gate. Sessions are local to
+one server. Murder Mystery needs 3 players, Hide & Seek needs 2. F or tap to attack
+the closest target. Q changes props or slashes. R resets parkour to a checkpoint.
+Creator Yard holds one private course draft. Coins unlock cosmetic trails only.
+Studio uses session data. Live Profiles uses UpdateAsync with a lease, untested on cloud.
+Run tests/Arcade.luau and tests/Multiplayer.luau in Studio Edit. The latter launches 3
+clients and removes its test scripts at completion. Run tests/RunCourse.luau on the
+solo client at a course start, with CourseIndex set to 1 or 2 on LocalPlayer.
+Client Stage unloads Street and Outskirts during a round to stay inside mesh budgets.
+No public creator publishing, trade settlement, cross-server parties or purchases yet.
+
 Skyburst uses server collision and client UV meshes. In Studio Edit run node tools/skyburst.mjs
 with sources synced for an optional lobby preview. Play builds the world independently.
 Blender 5.2 -b -P art/encore.py regenerates art/encore.blend and src/shared/EncoreData.luau.

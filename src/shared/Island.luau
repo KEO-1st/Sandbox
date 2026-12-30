@@ -12,7 +12,7 @@ local function road(g,p,q,w,paint)
 	g:box(cf*F(0,.08,0),w-2,.07,v.Magnitude,"road")
 	for _,i in {-1,1} do
 		g:box(cf*F(i*(w/2-1),.13,0),.35,.045,v.Magnitude,paint)
-		for j=2,v.Magnitude-2,7 do
+		for j=2,v.Magnitude-2,8 do
 			g:box(cf*F(i*(w/2-2.2),.14,j-v.Magnitude/2),.3,.05,3,"steel")
 		end
 	end
@@ -63,13 +63,13 @@ return function(world)
 			g:box(cf*F(0,2.5,0),.6,.5,len+.4,"steel")
 			g:box(cf*F(0,1.3,0),.5,2.6,.5,"ink")
 			g:hit(cf*F(0,2,0),1.5,5,len+3)
-			if j%3==0 then
+			if j%6==0 then
 				g:disc(cf*F(0,-18,0),7,24,"coal",10,9)
 				g:disc(cf*F(0,-25,0),7.9,3,"gold",10)
 				g:disc(cf*F(0,-31,0),5.7,3,"!cyan",10)
-				for k=1,7 do
+				for k=1,5 do
 					local function wire(t) return center:Lerp(edge(a+.265),t)-V(0,22-18*t+28*sin(pi*t),0) end
-					g:beam(wire((k-1)/7),wire(k/7),2,"pink")
+					g:beam(wire((k-1)/5),wire(k/5),2,"pink")
 				end
 			end
 			if j%8==3 then

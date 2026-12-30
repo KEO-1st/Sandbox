@@ -12,7 +12,10 @@ return function(draw,physics)
 	local root=Instance.new("Model")
 	root.Name=if physics then "Skyburst" else "SkyburstArt"
 	local world=Geometry.new(root,draw,physics)
-	for _,layer in layers do layer(world) end
+	for i,layer in layers do
+		if draw then world.layer=i end
+		layer(world)
+	end
 	if physics then
 		local spawn=Instance.new("SpawnLocation")
 		spawn.Name="PulseArrival"

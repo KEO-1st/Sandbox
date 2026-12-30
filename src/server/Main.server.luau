@@ -10,3 +10,4 @@ local build=require(shared:WaitForChild("Skyburst"))
 local collision=build(false,true)
 collision.Parent=workspace
 print("[Skyburst] Collision ready")
+require(script.Parent:WaitForChild("Sessions"))()

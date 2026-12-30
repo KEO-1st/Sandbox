@@ -1,3 +1,13 @@
+# 2026-12-30 | Playable circuits
+
+Enabled four modes, district browser, records, daily goal, trail shop and a draft editor.
+Reduced mesh costs after a Play-only allocation failure. Studio ran 12/12 lobby walks,
+both official courses via humanoid jumps, a trail purchase and a six-jump draft with undo
+and test. Solo survival reached wave 5 and paid 61 coins. Three Studio clients completed
+Murder Mystery and Hide & Seek with all six role assignments and round progress.
+Rojo and 28 synced sources, 29 foundation checks and Arcade tests passed. Local lobby
+sample at 1072x596 averaged 57.0 FPS, p95 20.84 ms. Mobile and live storage unverified.
+
 # 2026-12-30 | Encore art
 
 Added tiled UV materials, shaded paint, glass towers, Tempo and the Blender combat kit.

@@ -3,14 +3,14 @@ local F,A,V=CFrame.new,CFrame.Angles,Vector3.new
 local pi,sin,cos=math.pi,math.sin,math.cos
 local function cloud(g)
 	local function v(i,j)
-		local r=20+i*16
-		local a=j*pi/64
+		local r=20+i*40
+		local a=j*pi/32
 		local x,z=r*cos(a),r*sin(a)
 		local h=math.noise(x*.009,z*.009,7)*48+math.noise(x*.021,z*.021,4)*12
 		return V(x,-89+h+math.clamp((r-245)*.12,0,54),z)
 	end
-	for i=0,44 do
-		for j=1,128 do
+	for i=0,17 do
+		for j=1,64 do
 			g:face("C9D8FF",v(i,j),v(i,j+1),v(i+1,j+1),v(i+1,j))
 		end
 	end
