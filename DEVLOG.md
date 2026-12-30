@@ -1,3 +1,13 @@
+# 2026-12-30 | Relay
+
+Replaced activity screens, built the wardrobe and Blender wearables, added settings,
+parties, progress, four-mode editor and moderation, deeper skyline and combat rules.
+Verified 40 synced sources, 29 foundation and 27 Relay checks plus Arcade's 9 layouts.
+Three Studio clients completed both social modes and entered co-op. Solo placed ten
+pieces, submitted, approved, voted and entered a snapshot, tried each draft ruleset,
+equipped looks, used fire and pulse. Fixed race pad coordinates and chat overlap.
+Music needs upload. No public deployment, mobile or cross-server verification.
+
 # 2026-12-30 | Circuit scenery and multiplayer validation
 
 Reused city art around arenas. Added directional markers, checkpoint gates and seating.

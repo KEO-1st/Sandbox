@@ -11,7 +11,11 @@ return function(scene,spec)
 		obj:PivotTo(base*f)
 		obj.Parent=scene
 	end
-	place("Cloudbank",F(0,37,-90))
+	place("Cloudbank",F(0,123,-90))
+	if spec.objects then
+		for i=1,16 do place("Crown",R(0,i*pi/8,0)*F(0,-102,-288),1.45) end
+		return
+	end
 	if spec.steps then
 		local path=A.route(spec.steps)
 		local sign=if spec.map==1 then "Tempo FM" else "Winged high-top"

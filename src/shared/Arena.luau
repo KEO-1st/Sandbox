@@ -4,6 +4,7 @@ local A=require(script.Parent.Activities)
 local V,F,R=Vector3.new,CFrame.new,CFrame.Angles
 local pi=math.pi
 local Arena={}
+local B=require(script.Parent.Blueprint)
 local function pad(g,c,size,label)
 	g:hit(F(0,-1,0),size,2,size)
 	g:box(F(0,-1.7,0),size,3,size,"ink",.82)
@@ -62,12 +63,19 @@ function Arena.build(spec,draw)
 	local world=Geometry.new(root,draw,not draw)
 	local base=F(spec.origin)
 	local c=if spec.map==2 then "orange" else "sky"
+	if spec.objects then B.scene(world,spec) return root end
 	if spec.steps then
 		local path=A.route(spec.steps)
 		for i,p in path do
 			local label=if i==1 then "START" elseif i==#path then "FINISH" elseif i%4==1 then "SAVE" else nil
 			local color=if label then "gold" elseif i%2==1 then c else "violet"
 			world:place(label or color,base*F(p),function(g) pad(g,color,if label then 10 else 8,label) end)
+			if spec.map==3 and i%3==0 then
+				world:place("Danger",base*F(p),function(g)
+					g:ring(F(0,.13,0),2.96,3.41,.05,"!red",16)
+					g:label(F(0,-1.45,4.08),6,1.2,"PULSE","white")
+				end)
+			end
 			if draw and path[i+1] then
 				local v=path[i+1]-p
 				local f=base*F(p)*R(0,math.atan2(-v.X,-v.Z),0)
@@ -125,7 +133,21 @@ function Arena.build(spec,draw)
 				g:box(f*F(0,.055,26),.42,.045,2.6,"white")
 			end
 		end)
-		if spec.mode~="zombie_survival" then
+		if spec.mode=="zombie_survival" then
+			for _,s in {-1,1} do
+				world:place("Medic",base*F(s*34,0,if spec.map==1 then 9 else -21),function(g)
+					g:disc(F(0,.16,0),4,.32,"teal",14)
+					for j=0,1 do g:box(R(0,j*pi/2,0)*F(0,.41,0),5,.14,1.2,"!mint") end
+				end)
+				world:place("Dynamo",base*F(22*s,0,24*s),function(g)
+					g:disc(F(0,1,0),4,2,"ink",10)
+					g:disc(F(0,4,0),2.8,5,"glass",10)
+					for i=1,4 do g:ring(F(0,i*1.5,0),2.8,3.3,.38,"!"..c,12) end
+					g:ball(F(0,7,0),2.8,2.8,2.8,"!gold")
+					g:hit(F(0,4,0),6,8,6)
+				end)
+			end
+		else
 			for j,cf in Arena.layout(spec.map) do
 				world:place("Booth",base*cf,function(g)
 					g:hit(F(0,5,0),13,10,4)

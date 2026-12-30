@@ -7,7 +7,7 @@ local function cloud(g)
 		local a=j*pi/32
 		local x,z=r*cos(a),r*sin(a)
 		local h=math.noise(x*.009,z*.009,7)*48+math.noise(x*.021,z*.021,4)*12
-		return V(x,-89+h+math.clamp((r-245)*.12,0,54),z)
+		return V(x,-175+h+math.clamp((r-245)*.12,0,54),z)
 	end
 	for i=0,17 do
 		for j=1,64 do

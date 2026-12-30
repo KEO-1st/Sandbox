@@ -23,5 +23,6 @@ end)
 local build=require(shared:WaitForChild("Skyburst"))
 local art=build(true,false)
 art.Parent=workspace
+require(script.Parent:WaitForChild("City")).start(art)
 print("[Skyburst] Art ready",art:GetAttribute("PlacedTriangles"))
 require(script.Parent:WaitForChild("Festival"))()

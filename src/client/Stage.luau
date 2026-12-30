@@ -6,6 +6,8 @@ local sculpt=require(Shared.Sculpt)
 local Arena=require(Shared.Arena)
 local V,F,R=Vector3.new,CFrame.new,CFrame.Angles
 local Horizon=require(script.Parent.Horizon)
+local Looks=require(script.Parent.Looks)
+local Mix=require(script.Parent.Mix)
 local Stage={}
 local camera=workspace.CurrentCamera
 local library=Instance.new("Folder")
@@ -17,9 +19,10 @@ local function model(id,fn)
 	templates[id]=world:place(id,F(),fn)
 end
 function Stage.prepare()
-	for _,name in {"Husk","Comet","Fin"} do
+	for _,name in {"Husk","Comet","Fin","visor","crown","jacket"} do
 		model(name,function(g) sculpt(g,name,F(),1) end)
 	end
+	Looks.start(templates)
 	for i=1,3 do model(i.."Prop",function(g) Arena.prop(g,i) end) end
 end
 local function instance(name)
@@ -113,6 +116,7 @@ end
 local function weapon(name)
 	if hand then hand:Destroy() end
 	hand=instance(name)
+	Looks.tint(hand,Players.LocalPlayer:GetAttribute("Fit_"..name))
 end
 function Stage.begin(spec,role)
 	Stage.clear(true)
@@ -123,12 +127,11 @@ function Stage.begin(spec,role)
 	local holder=scene
 	if spec.mode=="studio" then
 		camera.CameraType=Enum.CameraType.Scriptable
-		local path=require(Shared.Activities).route(spec.steps)
-		local focus=spec.origin+path[#path]
+		local focus=spec.origin
 		if Players.LocalPlayer.Character then conceal(Players.LocalPlayer.Character) end
 		camera.Focus=F(focus)
 		camera.CFrame=CFrame.lookAt(focus+V(0,42,40),focus-V(0,0,-14))
-	elseif spec.steps then
+	elseif spec.steps or spec.nodes then
 		camera.Focus=F(spec.origin+V(0,3,0))
 		camera.CFrame=CFrame.lookAt(spec.origin+V(0,14,16),spec.origin+V(0,2,-6))
 	elseif spec.mode=="zombie_survival" or role=="Sheriff" then weapon("Comet")
@@ -142,11 +145,24 @@ function Stage.begin(spec,role)
 		art.Parent=holder
 	end)
 end
+function Stage.rebuild(spec)
+	if not current or current.mode~="studio" then return end
+	current=spec
+	local holder=scene
+	schedule(function()
+		if scene~=holder or current~=spec then return end
+		local old=holder:FindFirstChild("Circuit")
+		if old then dispose(old) end
+		local art=Arena.build(spec,true)
+		if scene~=holder then dispose(art) else art.Parent=holder end
+	end)
+end
 function Stage.hit(id,pos,blade)
 	if not current then return end
 	local player=Players:GetPlayerByUserId(id)
 	local root=player and player.Character and player.Character.PrimaryPart
 	if not root then return end
+	Mix.fire(blade)
 	if player==Players.LocalPlayer and hand then
 		local name=if blade then "Fin" else "Comet"
 		if hand.Name~=name then weapon(name) end
@@ -180,6 +196,15 @@ function Stage.update(packet)
 		if not item then
 			item=instance("Husk")
 			item:ScaleTo(e.size)
+			local tint=({Fire="FF703D",Frost="62ECFF",Toxic="AFF346",Electric="F5B2FF",Titan="FF626C"})[e.kind]
+			if tint then
+				local aura=Instance.new("Highlight",item)
+				aura.FillColor=Color3.fromHex(tint)
+				aura.OutlineColor=aura.FillColor
+				aura.FillTransparency=.66
+				aura.DepthMode=Enum.HighlightDepthMode.Occluded
+			end
+			Mix.growl(e.pos+current.origin)
 			actors[e.id]=item
 			local tag=Instance.new("BillboardGui")
 			tag.Name="Health"
@@ -204,7 +229,7 @@ function Stage.update(packet)
 	for _,row in packet.people do
 		local p=Players:GetPlayerByUserId(row.id)
 		local char=p and p.Character
-		if char and (row.prop>0 or not row.alive) then
+		if char and (row.prop>0 or not row.alive and current.mode~="zombie_survival") then
 			present[char]=true
 			conceal(char)
 			local prop=props[char]
@@ -223,6 +248,7 @@ function Stage.update(packet)
 	if packet.hp<=0 then
 		camera.CameraType=Enum.CameraType.Scriptable
 		camera.CFrame=CFrame.lookAt(current.origin+V(0,78,38),current.origin)
+	elseif camera.CameraType==Enum.CameraType.Scriptable and current.mode=="zombie_survival" then camera.CameraType=Enum.CameraType.Custom
 	elseif camera.CameraType==Enum.CameraType.Scriptable and current.mode=="hide_seek"
 		and packet.seconds>=15 then camera.CameraType=Enum.CameraType.Custom end
 end
@@ -240,7 +266,7 @@ Run.RenderStepped:Connect(function(dt)
 	for _,e in state.enemies do
 		local item=actors[e.id]
 		local pos=current.origin+e.pos+V(0,math.sin(os.clock()*8+e.id)*.19,0)
-		local goal=CFrame.lookAt(pos,pos-(e.dir or Vector3.zAxis))
+		local goal=CFrame.lookAt(pos,pos-(e.dir or Vector3.zAxis))*R(0,0,.09*math.sin(os.clock()*7+e.id))
 		local last=item:GetPivot()
 		item:PivotTo(if (last.Position-pos).Magnitude>9 then goal else last:Lerp(goal,math.min(1,dt*16)))
 	end

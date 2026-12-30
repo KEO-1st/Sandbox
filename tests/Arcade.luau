@@ -12,7 +12,7 @@ local function run()
 	assert(P.award(d,"zombie_survival2",15,4)==45 and d.coins==85)
 	assert(P.award(d,"zombie_survival2",10,3)==10 and d.records.zombie_survival2==4)
 	for _,mode in {"parkour","hide_seek","murder_mystery","zombie_survival"} do
-		for index=1,2 do
+		for index=1,(if mode=="parkour" then 3 else 2) do
 			local spec={origin=Vector3.zero,mode=mode,map=index}
 			if mode=="parkour" then spec.steps=A.courses[index] end
 			local scene=arena.build(spec,false)
@@ -23,7 +23,7 @@ local function run()
 					hits+=1
 				end
 			end
-			assert(hits==(if spec.steps then #spec.steps+1 elseif mode=="zombie_survival" then 5 else 13))
+			assert(hits==(if spec.steps then #spec.steps+1 elseif mode=="zombie_survival" then 7 else 13))
 			scene:Destroy()
 		end
 	end
@@ -43,7 +43,7 @@ local function run()
 	assert(kinds.Husk and kinds.Guard and kinds.Frost and kinds.Titan)
 	swarm.step(r,r.intermission+.1,.05)
 	assert(r.wave==6 and not p.upgrade)
-	return "PASS 8 arena collision layouts, record direction, daily coins, waves 1-5, upgrade and cooldown"
+	return "PASS 9 arena collision layouts, record direction, daily coins, waves 1-5, upgrade and cooldown"
 end
 local ok,result=pcall(run)
 modules:Destroy()

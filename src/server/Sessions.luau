@@ -5,6 +5,9 @@ local A=require(Shared.Activities)
 local Arena=require(Shared.Arena)
 local modes=require(Shared.Content).modes
 local Profiles=require(script.Parent.Profiles)
+local B=require(Shared.Blueprint)
+local Workshop=require(script.Parent.Workshop)
+local Progress=require(script.Parent.Progress)
 local Swarm=require(script.Parent.Swarm)
 local V,F=Vector3.new,CFrame.new
 local remote=Instance.new("RemoteEvent")
@@ -13,6 +16,7 @@ local users,rounds,queues={},{},{}
 local function send(u,...)
 	remote:FireClient(u.player,...)
 end
+local Crew=require(script.Parent.Crew)(users,send)
 local function boards()
 	local byMap={}
 	for p,u in users do
@@ -99,20 +103,40 @@ end
 local function reward(u,text,amount,score)
 	local r=u.round
 	if r.spec.practice or r.spec.mode=="studio" then leave(u,text) return end
+	if r.spec.mode=="zombie_survival" and score==0 and u.kills==0 then
+		leave(u,"Defeat   /   Defeat a husk to earn XP")
+		return
+	end
 	local n=Profiles.award(u.data,r.key,amount,score,r.spec.mode=="parkour")
-	leave(u,text.."   +"..n.." coins")
+	local result=Progress.round(u,r.spec.mode,text,n)
+	leave(u)
+	send(u,"result",result)
 end
 local function begin(list,mode,index,practice)
 	local slot=1
 	while rounds[slot] do slot+=1 end
 	local key=mode..index
-	local spec={origin=V(1200+slot*760,200,0),mode=mode,map=index,practice=practice}
-	if mode=="studio" or practice then spec.steps=table.clone(list[1].data.draft)
+	local spec={origin=V(1200+slot*760,200,0),mode=mode,map=index,practice=practice~=nil}
+	if mode=="studio" or practice then
+		local design=practice or Workshop.start(list[1])
+		spec.objects=design.objects
+		spec.kind=design.mode
+		spec.duration=design.duration
+		if mode=="parkour" then spec.nodes=B.route(spec.objects) end
 	elseif mode=="parkour" then spec.steps=A.courses[index] end
 	local r={spec=spec,players=list,key=key,slot=slot,serial=0,wave=0,started=os.clock(),enemies={}}
 	r.model=Arena.build(spec,false)
 	r.model.Parent=workspace
-	if spec.steps then r.path=A.route(spec.steps) end
+	r.path=spec.nodes or (spec.steps and A.route(spec.steps))
+	r.medkits={}
+	if spec.objects then
+		for _,a in spec.objects do if a[1]==13 then table.insert(r.medkits,B.point(a)) end end
+	else
+		for _,s in {-1,1} do table.insert(r.medkits,V(34*s,0,if index==1 then 9 else -21)) end
+	end
+	r.params=RaycastParams.new()
+	r.params.FilterType=Enum.RaycastFilterType.Include
+	r.params.FilterDescendantsInstances={r.model}
 	if mode=="zombie_survival" then Swarm.nextWave(r) end
 	rounds[slot]=r
 	local secret=math.random(#list)
@@ -123,12 +147,17 @@ local function begin(list,mode,index,practice)
 		u.role=""
 		if mode=="murder_mystery" then u.role=if i==secret then "Murderer" elseif i==sheriff then "Sheriff" else "Innocent" end
 		if mode=="hide_seek" then u.role=if i==secret then "Seeker" else "Hider" end
+		Swarm.load(u)
 		u.hp,u.maxHP,u.power,u.kills,u.nextHit,u.chill=100,100,24,0,0,0
 		u.upgrade=false
 		u.prop=if u.role=="Hider" then 1 else 0
 		u.step,u.save,u.began,u.checkTime=1,1,nil,0
 		local angle=2*math.pi*i/#list+.45
 		u.pos=if spec.steps or u.role=="Seeker" then V(0,4,0) else V(math.sin(angle)*39,4,math.cos(angle)*39)
+		if r.path then u.pos=r.path[1]+V(0,4,0) end
+		if mode=="studio" then u.pos=V(0,4,0) end
+		if practice and mode=="hide_seek" then u.role="Hider" u.prop=1 end
+		if practice and mode=="murder_mystery" then u.role="Sheriff" end
 		if mode=="zombie_survival" then u.pos=V((i-1)*5,4,0) end
 		teleport(u,spec.origin+u.pos)
 		trail(u)
@@ -138,7 +167,7 @@ end
 local function queue(u,mode,index,team)
 	if type(mode)~="string" or not modes[mode] or not modes[mode].enabled then return end
 	local row=A[mode]
-	if index~=1 and index~=2 then return end
+	if type(index)~="number" or not row.maps[index] then return end
 	if row.min==1 and team~=true then begin({u},mode,index) return end
 	if row.max==1 then return end
 	local key=mode..index
@@ -176,10 +205,11 @@ local function race(r,u,t)
 	local path=r.path
 	if u.pos.Y<path[u.step].Y-8 or (u.pos-path[u.step]).Magnitude>25 then reset(u) return end
 	if not u.began then
-		if (u.pos*V(1,0,1)).Magnitude<3 then return end
+		if ((u.pos-path[1])*V(1,0,1)).Magnitude<3 then return end
 		u.began=t
 		u.checkTime=t
 	end
+	if r.spec.map==3 and u.step%3==0 and math.sin(t*2.4)> .68 and (u.pos-path[u.step]).Magnitude<4 then reset(u) return end
 	local goal=path[u.step+1]
 	if not goal then return end
 	local d=u.pos-goal
@@ -211,7 +241,7 @@ local function resolve(r,t)
 				reward(u,"Waves cleared  "..cleared,math.min(250,cleared*6+u.kills),cleared)
 			end
 		end
-	elseif mode=="hide_seek" or mode=="murder_mystery" then
+	elseif not r.spec.practice and (mode=="hide_seek" or mode=="murder_mystery") then
 		if one==0 or others==0 or elapsed>=r.duration then
 			local soloWins=others==0 and one>0
 			for _,u in table.clone(r.players) do
@@ -223,12 +253,14 @@ local function resolve(r,t)
 		end
 	end
 end
-local function attack(u,t,blade)
+local function attack(u,t,blade,aim)
 	local r=u.round
-	if not r or r.spec.steps or u.hp<=0 or u.nextHit>t or not u.pos then return end
+	if not r or r.path or u.hp<=0 or u.nextHit>t or not u.pos then return end
 	local hit
 	if r.spec.mode=="zombie_survival" then
-		hit=Swarm.attack(r,u,t,blade)
+		local feedback
+		hit,feedback=Swarm.attack(r,u,t,blade,aim)
+		if feedback then send(u,"toast",feedback) end
 	else
 		local seeker=u.role=="Seeker"
 		local gun=u.role=="Sheriff"
@@ -239,14 +271,15 @@ local function attack(u,t,blade)
 		local d,target=if gun then 65 else 7,nil
 		for _,v in r.players do
 			local delta=v.pos-u.pos
-			if v~=u and v.hp>0 and delta.Magnitude<d and not workspace:Raycast(u.pos+r.spec.origin,delta,params) then
+			if v~=u and v.hp>0 and (not aim or not gun or aim:Dot(delta.Unit)>.97) and delta.Magnitude<d and not workspace:Raycast(u.pos+r.spec.origin,delta,params) then
 				d,target=delta.Magnitude,v
 			end
 		end
 		u.nextHit=t+(if seeker then 2 else 1.25)
 		if target then
 			hit=target.pos
-			if gun and target.role~="Murderer" then u.hp=0 else target.hp=0 end
+			if gun and target.role~="Murderer" then u.hp=0 else target.hp=0 u.kills+=1 end
+			for _,viewer in r.players do send(viewer,"toast",target.player.DisplayName..(if seeker then " found" else " targeted")) end
 		end
 	end
 	if hit then
@@ -256,7 +289,7 @@ end
 local function update(r,t,dt)
 	local mode=r.spec.mode
 	local elapsed=t-r.started
-	r.duration=if mode=="hide_seek" then 105 else 135
+	r.duration=r.spec.duration or if mode=="hide_seek" then 105 else 135
 	for _,u in table.clone(r.players) do
 		local root,hum=rig(u)
 		if not root then leave(u,"Run ended") continue end
@@ -272,12 +305,13 @@ local function update(r,t,dt)
 		elseif mode=="studio" then
 			if u.pos.Magnitude>12 then teleport(u,r.spec.origin+V(0,4,0)) end
 		else
+			if mode=="zombie_survival" and u.hp<=0 and not u.bleed then u.bleed=t+18 end
 			if u.hp>0 and (math.max(math.abs(u.pos.X),math.abs(u.pos.Z))>50 or math.abs(u.pos.Y)>17) then
 				teleport(u,r.spec.origin+V(0,4,0))
 			end
 			local held=u.hp<=0 or (u.role=="Seeker" and elapsed<15)
-			hum.WalkSpeed=if held then 0 elseif t<u.chill or u.role=="Hider" then 11 else 16
-			if u.hp<=0 and not root.Anchored then
+			hum.WalkSpeed=if held then 0 elseif t<u.chill or u.role=="Hider" then 11 else u.speed
+			if u.hp<=0 and (not u.bleed or t>u.bleed) and not root.Anchored then
 				root.Anchored=true
 				teleport(u,r.spec.origin+V(0,64,0))
 			end
@@ -295,24 +329,42 @@ local function update(r,t,dt)
 	for _,u in r.players do
 		send(u,"state",{seconds=if mode=="parkour" then (if u.began then t-u.began else 0) else elapsed,
 			remaining=math.ceil(r.duration-elapsed),wave=r.wave,enemies=r.enemies,hp=u.hp,maxHP=u.maxHP,
+			ammo=u.ammo,mag=u.mag,reload=math.max(0,u.reload-t),pulse=math.max(0,u.nextPulse-t),
+			down=if u.bleed then math.max(0,u.bleed-t) else nil,
+			alert=if t<u.burn then "BURN" elseif t<u.chill then "FROST" elseif t<u.poison then "TOXIC" elseif t<u.shock then "SHOCK" else nil,
+			hazard=if mode=="parkour" and r.spec.map==3 then math.sin(t*2.4)>.68 else false,
 			kills=u.kills,step=u.step,people=people,upgrade=u.upgrade,rest=r.intermission and math.ceil(r.intermission-t)})
 	end
 end
-local function edit(u,cmd,i)
-	local draft=u.data.draft
-	if cmd=="test" and #draft>0 then
-		leave(u)
-		begin({u},"parkour",1,true)
-		return
-	elseif cmd=="undo" then table.remove(draft)
-	elseif cmd=="add" and type(i)=="number" and A.steps[i] and #draft<24 then table.insert(draft,i)
-	else return end
+local function edit(u,cmd,a,index)
 	local r=u.round
-	r.spec.steps=table.clone(draft)
-	r.model:Destroy()
-	r.model=Arena.build(r.spec,false)
-	r.model.Parent=workspace
-	send(u,"begin",r.spec,"")
+	if cmd=="submit" then send(u,"toast",Workshop.submit(u)) return end
+	if cmd=="test" then
+		local design,err=Workshop.test(u)
+		if not design then send(u,"toast",err) return end
+		leave(u)
+		begin({u},design.mode,1,design)
+		return
+	end
+	local err=Workshop.change(u,cmd,a,index)
+	if err then send(u,"toast",err) return end
+	local design=u.data.design
+	r.spec.objects=design.objects
+	r.spec.kind=design.mode
+	r.spec.duration=design.duration
+	send(u,"design",r.spec)
+end
+local function launch(u,mode,index,team)
+	if type(mode)~="string" or not modes[mode] or type(index)~="number" or not A[mode].maps[index] then return end
+	if team==true and u.crew then
+		if u.crew[1]~=u then send(u,"toast","Only your party leader can queue everyone") return end
+		if #u.crew>A[mode].max then send(u,"toast","Party too large") return end
+		for _,v in u.crew do
+			if v.round or v.queue or not rig(v) then send(u,"toast","A member is busy") return end
+		end
+		if #u.crew>=A[mode].min and #u.crew>1 then begin(table.clone(u.crew),mode,index) return end
+		for _,v in u.crew do queue(v,mode,index,true) end
+	else queue(u,mode,index,team) end
 end
 local function request(player,cmd,i,j,k)
 	local u=users[player]
@@ -325,17 +377,41 @@ local function request(player,cmd,i,j,k)
 	if u.queue or not rig(u) then return end
 	local r=u.round
 	if r then
-		if r.spec.mode=="studio" then u.allow=t+.18 edit(u,cmd,i)
+		if r.spec.mode=="studio" then u.allow=t+.18 edit(u,cmd,i,j)
 		elseif cmd=="retry" and r.path then reset(u)
-		elseif cmd=="fire" then attack(u,t,i==true)
+		elseif cmd=="fire" then
+			local aim=if typeof(j)=="Vector3" and j.Magnitude>.99 and j.Magnitude<1.01 then j.Unit else nil
+			attack(u,t,i==true,aim)
+		elseif cmd=="reload" and r.spec.mode=="zombie_survival" then Swarm.reload(u,t)
+		elseif cmd=="pulse" and r.spec.mode=="zombie_survival" and Swarm.pulse(r,u,t) then send(u,"toast","Shockwave   /   3s stun")
+		elseif cmd=="revive" and r.spec.mode=="zombie_survival" and u.hp>0 then
+			for _,v in r.players do
+				if v.hp<=0 and v.bleed and t<v.bleed and (v.pos-u.pos).Magnitude<9 and not workspace:Raycast(u.pos+r.spec.origin,v.pos-u.pos,r.params) then
+					v.hp=math.ceil(v.maxHP*.6) v.bleed=nil v.burn=0 v.poison=0 u.revives+=1
+					send(v,"toast","Revived by "..player.Name)
+					return
+				end
+			end
+			send(u,"toast","Move within 9 studs of a downed teammate")
 		elseif cmd=="prop" and u.role=="Hider" then u.prop=u.prop%3+1
 		elseif cmd=="boost" and u.upgrade and r.intermission then
-			if i==1 then u.power+=12 elseif i==2 then u.maxHP+=45 u.hp=u.maxHP else return end
-			u.upgrade=false
+			Swarm.upgrade(u,i)
 		end
 		return
 	end
-	if cmd=="join" then queue(u,i,j,k)
+	if cmd=="join" then launch(u,i,j,k)
+	elseif cmd=="invite" or cmd=="swap" or cmd=="accept" or cmd=="disband" then Crew.request(u,cmd,i)
+	elseif cmd=="catalog" then send(u,"catalog",Workshop.list(player))
+	elseif cmd=="approve" or cmd=="remove" or cmd=="like" or cmd=="dislike" or cmd=="report" or cmd=="visit" or cmd=="inspect" then
+		local design=Workshop.action(u,cmd,i)
+		if design then begin({u},design.mode,1,design) else send(u,"catalog",Workshop.list(player)) end
+	elseif cmd=="equip" or cmd=="crate" then
+		local msg=if cmd=="equip" then Progress.buy(u.data,i) else Progress.crate(u.data)
+		Progress.equip(player,u.data)
+		profile(u,msg)
+	elseif cmd=="setting" and type(i)=="string" and u.data.settings[i]~=nil and type(j)=="number" and j%1==0 then
+		u.data.settings[i]=math.clamp(j,0,if i=="motion" or i=="contrast" then 1 else 100)
+		profile(u)
 	elseif cmd=="build" then begin({u},"studio",1)
 	elseif cmd=="shop" and type(i)=="number" and A.trails[i] then
 		local d=u.data
@@ -355,6 +431,8 @@ return function()
 	local function add(player)
 		local data=Profiles.load(player)
 		if not player.Parent then Profiles.release(player) return end
+		Progress.init(data)
+		Progress.equip(player,data)
 		local u={data=data,player=player}
 		users[player]=u
 		player.CharacterAdded:Connect(function(char)
@@ -371,6 +449,7 @@ return function()
 		local u=users[player]
 		if u then
 			leave(u)
+			Crew.drop(u)
 			users[player]=nil
 			Profiles.release(player)
 		end
@@ -384,7 +463,17 @@ return function()
 		if t-last<.045 then return end
 		local dt=math.min(t-last,.2)
 		last=t
-		if t>nextQueue then tickQueues(t) nextQueue=t+.45 end
+		if t>nextQueue then
+			tickQueues(t)
+			nextQueue=t+.45
+			for _,u in users do
+				local root=rig(u)
+				if root and not u.round then
+					local msg=Progress.explore(u,root)
+					if msg then profile(u,msg) end
+				end
+			end
+		end
 		for _,r in rounds do update(r,t,dt) end
 	end)
 end

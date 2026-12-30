@@ -77,9 +77,26 @@ for c,x in [('sea',0),('mint',.01)]:
     for v in o.data.vertices:
         if v.co.z>0: v.co.y=v.co.y*.05-.75;v.co.x*=.16
         elif x: v.co.y=v.co.y*.36-.39
+group('visor',25)
+shape('Frame','ink',(0,.02,.57),(1.62,.28,.54),.11)
+for s in [-1,1]:
+    shape('Lens','shell',(.37*s,.04,.73),(.68,.09,.35),.04,-s*.13)
+    shape('Wing','brass',(.77*s,.03,.23),(.11,.77,.13),.04)
+group('crown',29)
+for s in [-1,1]:
+    for x,c,r in [(.77,'ink',.73),(.88,'shell',.63),(.97,'mint',.34)]:
+        drum(c,(x*s,0,0),(r,r,.16)).rotation_euler.y=m.pi/2
+    shape('Antenna','shell',(.68*s,.55,0),(.14,.35,1.08),.048,s*.32)
+shape('Band','ink',(0,.94,0),(1.31,.32,.2),.064)
+group('jacket',33)
+shape('Vest','shell',(0,0,0),(2.12,1.28,1.58),.19)
+shape('Belt','ink',(0,-.62,0),(2.16,1.32,.28),.06)
+for s in [-1,1]:
+    shape('Lapel','ink',(s*.32,.31,.66),(.23,.09,1.15),.04,s*.49)
+    shape('Flash','mint',(s*.7,-.31,.66),(.53,.08,.12),.02)
 b.context.view_layer.update()
 data={}
-for c,x in zip(b.context.scene.collection.children,[0,10,17,21]):
+for c,x in zip(b.context.scene.collection.children,[0,10,17,21,25,29,33]):
     groupdata=[]
     for o in c.objects:
         me=o.data

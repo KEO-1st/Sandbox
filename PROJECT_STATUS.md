@@ -1,22 +1,20 @@
 # Sandbox | Skyburst
 
-Open SkyburstEncore.rbxlx locally or run rojo build -o SkyburstEncore.rbxlx to regenerate.
-Play in Studio. Use PLAY or M, or walk through a district gate. Sessions are local to
-one server. Murder Mystery needs 3 players, Hide & Seek needs 2. F or tap to attack
-the closest target. Q changes props or slashes. R resets parkour to a checkpoint.
-Creator Yard holds one private course draft. Coins unlock cosmetic trails only.
-Studio uses session data. Live Profiles uses UpdateAsync with a lease, untested on cloud.
-Run tests/Arcade.luau and tests/Multiplayer.luau in Studio Edit. The latter launches 3
-clients and removes its test scripts at completion. Run tests/RunCourse.luau on the
-solo client at a course start, with CourseIndex set to 1 or 2 on LocalPlayer.
-Client Stage unloads Street and Outskirts during a round to stay inside mesh budgets.
-No public creator publishing, trade settlement, cross-server parties or purchases yet.
+Build with rojo build -o SkyburstRelay.rbxlx. Press Play, then M or the bottom dock.
+F auto-targets, click aims, Q uses a blade or changes prop, R reloads or resets, E
+stuns, T rescues. Party and discovery are server-local. Temporary swaps exchange
+appearances only. Studio keeps session data. Cloud saves and mesh budgets need live tests.
 
-Skyburst uses server collision and client UV meshes. In Studio Edit run node tools/skyburst.mjs
-with sources synced for an optional lobby preview. Play builds the world independently.
-Blender 5.2 -b -P art/encore.py regenerates art/encore.blend and src/shared/EncoreData.luau.
-Change the generator first. Finish supplies four seamless EditableImage tiles.
-See review/encore for Studio screenshots. Validate live mesh and image permissions before release.
+Creator Yard has one draft per player. Click the grid, adjust Y, place copies or select
+with Prev/Next, then Move or Delete. WASD flies, Q/E adjusts altitude. Place race pads
+in route order. Submit creates a separate snapshot. Owner moderation is available
+for user-owned experiences, or positive user IDs in Studio. Listings expire with the server.
+Run node tools/check.mjs in Edit plus tests/Arcade.luau, Relay.luau and Multiplayer.luau.
+The last test starts three Studio clients. See review/relay. No paid purchases enabled.
+
+The Blender generator art/encore.py writes encore.blend and EncoreData.luau.
+Mix uses local Roblox sounds. Upload art/audio/Relay.mp3 with experience permission
+before configuring Mix.tracks.lobby. The WAV and continuation stay local.
 
 Work only in this repository on branch `sandbox`. Private origin is KEO-1st/Sandbox.
 From this directory, build with `rojo build -o Sandbox.rbxlx` when Studio is closed.

@@ -50,6 +50,11 @@ return function(w)
 		w:place("Tempo FM",F(s*36,29,-38)*A(0,-s*.45,-s*.08),board)
 		w:place("Tempo FM",F(s*26,25,88)*A(0,-s*1.45,.03),board)
 	end
+	for j=1,32 do
+		local a=j*pi/16
+		local r=425+85*math.sin(7*a)
+		w:place("Crown",F(r*math.sin(a),-195,r*math.cos(a)),arcade)
+	end
 	w:place("Tempo",F(0,22,-35),radio)
 	w:place("Tempo",F(-184,28,24)*A(0,1.45,0),radio)
 end
