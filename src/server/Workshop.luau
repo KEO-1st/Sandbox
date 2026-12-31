@@ -4,6 +4,7 @@ local W={}
 local published,pending={},{}
 local nextId=0
 local scores={}
+function W.best(id,p) return (scores[id] or {})[p.Name] or 0 end
 function W.record(id,p,value,low)
 	if not value then return end
 	local rows=scores[id] or {}
@@ -36,7 +37,15 @@ function W.change(u,cmd,a,index)
 	local d=u.data.design
 	local old=d.objects
 	local next=table.clone(old)
-	if cmd=="undo" or cmd=="redo" then
+	if cmd=="save" then
+		u.data.savedMap=clone(d)
+		return "Saved a copy of this draft"
+	elseif cmd=="load" then
+		if not u.data.savedMap then return "Save a draft first" end
+		u.data.design=clone(u.data.savedMap)
+		u.undo,u.redo={},{}
+		return
+	elseif cmd=="undo" or cmd=="redo" then
 		local from,to=u.undo,u.redo
 		if cmd=="redo" then from,to=to,from end
 		if #from==0 then return "Nothing to "..cmd end
@@ -54,7 +63,7 @@ function W.change(u,cmd,a,index)
 		if not B.valid(a) then return "Invalid placement" end
 		local clean={table.unpack(a,1,7)}
 		if cmd=="place" then
-			if #old>=64 then return "64 piece limit" end
+			if #old>=256 then return "256 piece limit" end
 			table.insert(next,clean)
 		elseif type(index)=="number" and old[index] then next[index]=clean
 		else return "Select an object" end
@@ -96,7 +105,7 @@ function W.list(p,favorites)
 		local leaders={}
 		for name,score in scores[m.id] or {} do table.insert(leaders,{name,score}) end
 		table.sort(leaders,function(a,b) return if m.draft.mode=="parkour" then a[2]<b[2] else a[2]>b[2] end)
-		table.insert(rows,{objects=m.draft.objects,description=A[m.draft.mode].info,scores=leaders,plan=plan,favorite=favorites and favorites[tostring(m.user)],id=m.id,author=m.author,mode=m.draft.mode,count=#m.draft.objects,plays=m.plays,likes=m.likes,
+		table.insert(rows,{objects=m.draft.objects,description=if m.draft.mode=="parkour" then #B.route(m.draft.objects).." pads in order. Race for the fastest time." elseif m.draft.mode=="zombie_survival" then "Endless waves. Survive solo or with up to two friends." else m.draft.duration.." seconds. "..A[m.draft.mode].info,scores=leaders,plan=plan,favorite=favorites and favorites[tostring(m.user)],id=m.id,author=m.author,mode=m.draft.mode,count=#m.draft.objects,plays=m.plays,likes=m.likes,
 			review=review,moderator=mod(p),vote=m.votes[p.UserId]})
 	end
 	for _,m in published do add(m,false) end
@@ -124,7 +133,7 @@ function W.action(u,cmd,id)
 	end
 	for key,m in published do
 		if id~=m.id then continue end
-		if cmd=="visit" then m.plays+=1 return clone(m.draft)
+		if cmd=="visit" then m.plays+=1 local d=clone(m.draft) d.author=m.author return d
 		elseif cmd=="favorite" then
 			local favorites=u.data.favorites
 			local author=tostring(key)

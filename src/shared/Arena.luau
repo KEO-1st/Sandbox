@@ -71,6 +71,10 @@ function Arena.build(spec,draw)
 	local base=F(spec.origin)
 	if spec.preview then world:preview() end
 	local c=if spec.map==2 then "orange" else "sky"
+	if spec.mode=="zombie_survival" and not spec.objects then
+		require(script.Parent.Survival).build(world,base,spec)
+		return root
+	end
 	Venues.decorate(world,base,spec)
 	if spec.objects then B.scene(world,spec) return root end
 	if spec.steps then
@@ -146,28 +150,7 @@ function Arena.build(spec,draw)
 				g:box(f*F(0,.055,26),.42,.045,2.6,"white")
 			end
 		end)
-		if spec.mode=="zombie_survival" then
-			world:place("Reactor",base,function(g)
-				local inner,outer=if spec.map==1 then .2 else 24.3,if spec.map==1 then 10 else 31.7
-				for i=1,5 do
-					local radius=inner+(outer-inner-.24)*(i-1)/4
-					g:ring(F(0,.1,0),radius,radius+.24,.055,"!sky",48)
-				end
-			end)
-			for _,s in {-1,1} do
-				world:place("Medic",base*F(s*34,0,if spec.map==1 then 9 else -21),function(g)
-					g:disc(F(0,.16,0),4,.32,"teal",14)
-					for j=0,1 do g:box(R(0,j*pi/2,0)*F(0,.41,0),5,.14,1.2,"!mint") end
-				end)
-				world:place("Dynamo",base*F(22*s,0,24*s),function(g)
-					g:disc(F(0,1,0),4,2,"ink",10)
-					g:disc(F(0,4,0),2.8,5,"glass",10)
-					for i=1,4 do g:ring(F(0,i*1.5,0),2.8,3.3,.38,"!"..c,12) end
-					g:ball(F(0,7,0),2.8,2.8,2.8,"!gold")
-					g:hit(F(0,4,0),6,8,6)
-				end)
-			end
-		else
+		do
 			for j,cf in Arena.layout(spec.map) do
 				world:place("Booth",base*cf,function(g)
 					Venues.booth(g,spec)

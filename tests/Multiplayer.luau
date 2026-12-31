@@ -23,7 +23,7 @@ remote.OnClientEvent:Connect(function(cmd,spec,role)
 		if spec.mode=="zombie_survival" then
 			task.delay(5,function()
 				local scene=workspace:FindFirstChild("FestivalArt")
-				if scene and scene:FindFirstChild("Circuit") and scene:FindFirstChild("Comet") then
+				if scene and scene:FindFirstChild("Circuit") and scene.Circuit:FindFirstChild("Door1") and scene:FindFirstChild("Comet") then
 					remote:FireServer("fire",false)
 					report("team",3)
 				end

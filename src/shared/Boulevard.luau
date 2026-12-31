@@ -52,8 +52,8 @@ local function board(g)
 		for _,s in {-1,1} do g:disc(F(s*5,j*2.35-13,1.32)*A(pi/2,0,0),.18,.16,"!lemon",6) end
 	end
 	sculpt(g,"Tempo",F(0,.65,1.65)*A(0,0,.13),1.52)
-	g:label(F(0,-5,2),10,3.8,"TEMPO","white")
-	g:label(F(0,-8.3,2),9,2.4,"FM  88.6","lemon")
+	g:label(F(0,-5,2),10,3.8,"SANDBOX","white")
+	g:label(F(0,-8.3,2),9,2.4,"♪","lemon")
 end
 return function(w)
 	for _,s in {-1,1} do

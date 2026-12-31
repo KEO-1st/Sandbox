@@ -6,10 +6,8 @@ function P.init(d)
 	d.wear=d.wear or {}
 	d.stats=d.stats or {kills=0,damage=0,revives=0}
 	d.history=d.history or {}
-	d.stamps=d.stamps or {}
+	d.crates=d.crates or 0
 	d.favorites=d.favorites or {}
-	d.streak=d.streak or 0
-	d.weekModes=d.weekModes or {}
 	d.settings=d.settings or {music=60,effects=80,ambient=45,motion=1,contrast=0}
 end
 function P.equip(p,d)
@@ -21,11 +19,7 @@ function P.buy(d,i)
 	if type(i)~="number" or type(C[i])~="table" then return "Unknown item" end
 	local row=C[i]
 	local id=tostring(i)
-	if not d.items[id] and row[4]>0 then
-		if d.coins<row[4] then return "Need "..(row[4]-d.coins).." more coins" end
-		d.coins-=row[4]
-		d.items[id]=true
-	end
+	if not d.items[id] and row[4]>0 then return "Not owned" end
 	d.wear[row[1]]=if d.wear[row[1]]==i then nil else i
 	return if d.wear[row[1]] then row[2].." equipped" else "Unequipped"
 end
@@ -37,8 +31,8 @@ function P.crate(d)
 		if row[4]>0 and not d.items[tostring(i)] then table.insert(pool,i) end
 	end
 	if #pool==0 then return "Collection complete" end
-	if d.coins<35 then return "A crate costs 35 coins" end
-	d.coins-=35
+	if d.crates<1 then return "No crates available" end
+	d.crates-=1
 	local i=pool[math.random(#pool)]
 	d.items[tostring(i)]=true
 	return "Unlocked "..C[i][2]

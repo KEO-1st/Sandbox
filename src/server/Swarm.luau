@@ -1,10 +1,10 @@
 -- Server-only movement and damage. Use the session collision filter for cover.
 local V=Vector3.new
-local Storm=require(game.ReplicatedStorage.Shared.Storm)
+local S=require(game.ReplicatedStorage.Shared.Survival)
 local Swarm={}
 function Swarm.load(p)
 	p.mag,p.ammo,p.reload,p.speed,p.delay=16,16,0,16,1.55
-	p.burn,p.poison,p.shock,p.crit,p.regen=0,0,0,.12,0
+	p.burn,p.crit,p.critical,p.head=0,.12,1.65,2
 	p.nextHeal,p.nextPulse,p.med,p.combo=0,0,0,0
 	p.damage,p.revives,p.down,p.bleed=0,0,false,nil
 end
@@ -26,8 +26,9 @@ function Swarm.upgrade(p,i)
 	if not p.upgrade then return end
 	if i==1 then p.power+=12
 	elseif i==2 then p.maxHP+=45 p.hp=p.maxHP
-	elseif i==3 then p.crit=math.min(.8,p.crit+.19) p.mag+=6
-	elseif i==4 then p.speed=math.min(24,p.speed+2) p.delay=math.max(.45,p.delay*.75) p.regen+=1
+	elseif i==3 then p.critical+=.5
+	elseif i==4 then p.speed=math.min(24,p.speed+2)
+	elseif i==5 then p.head+=.5
 	else return end
 	p.upgrade=false
 end
@@ -43,10 +44,8 @@ local function spawn(r,t)
 	local boss=r.pending==1 and r.wave%5==0
 	local elite=r.pending==2 and r.wave%3==0
 	local size=if boss then 1.86 elseif elite then 1.33 else 1
-	local kind=if boss then "Titan" elseif elite then "Guard" elseif r.wave>=4 and r.pending%4==0 then "Frost" else "Husk"
-	if kind=="Husk" and r.wave>=2 and r.pending%3==0 then
-		kind=({"Fire","Toxic","Electric"})[(r.wave+math.floor(r.pending/3))%3+1]
-	end
+	local kind=if boss then "Boss" elseif elite then "Mini-boss" else "Zombie"
+	local mutation=if r.wave>=2 and r.pending%3==0 then (if (r.wave+r.pending)%2==0 then "Fire" else "Ice") else nil
 	r.serial+=1
 	local hp=math.floor((37+r.wave*8)*size^2)
 	local point=V(math.cos(a)*43,2*size,math.sin(a)*43)
@@ -58,27 +57,23 @@ local function spawn(r,t)
 		if safe then break end
 		point=V(point.Z,point.Y,-point.X)
 	end
-	table.insert(r.enemies,{id=r.serial,pos=point,size=size,hp=hp,max=hp,kind=kind,attack=t+.75})
+	if r.rooms then
+		local target=r.players[1+r.pending%#r.players]
+		local cell=S.cell(r.rooms,target.pos) or 1
+		if r.access[cell] then point+=r.rooms[cell] end
+	end
+	table.insert(r.enemies,{mutation=mutation,id=r.serial,pos=point,size=size,hp=hp,max=hp,kind=kind,attack=t+.75})
 	r.pending-=1
 	r.spawnAt=t+math.max(.31,1.45-r.wave*.07)
 end
 function Swarm.step(r,t,dt)
-	r.storm,r.warning=nil,nil
-	if r.spec and not r.spec.objects and not r.intermission then
-		local phase,left=Storm.phase(t-r.started,r.wave,r.spec.map)
-		r.storm=phase
-		if phase~="Safe" then
-			r.warning=(if r.spec.map==1 then "Exit center" else "Avoid ring").."  "..(if phase=="Live" then "NOW" else tostring(left))
-		end
-	end
-	for _,p in r.players do
+		for _,p in r.players do
 		if not p.mag then Swarm.load(p) end
 		if p.reload>0 and t>=p.reload then p.ammo=p.mag p.reload=0 end
 		if p.hp>0 and t>=p.nextHeal then
 			p.nextHeal=t+1
-			local dmg=(if t<p.burn then 4 else 0)+(if t<p.poison then 3 else 0)
-			if r.storm=="Live" and Storm.inZone(p.pos,r.spec.map) then dmg+=18 end
-			p.hp=math.clamp(p.hp+(if dmg>0 then -dmg else p.regen),0,p.maxHP)
+			local dmg=if t<p.burn then 4 else 0
+			p.hp=math.clamp(p.hp+(if dmg>0 then -dmg else 0),0,p.maxHP)
 			if r.spec and t>p.med then
 				for _,v in r.medkits or {} do
 					if (p.pos-v).Magnitude<6 and p.hp>0 and p.hp<p.maxHP then
@@ -113,7 +108,7 @@ function Swarm.step(r,t,dt)
 			if p.hp>0 and dist<d then d,target=dist,p end
 		end
 		if target and t>=(e.stun or 0) then
-			local offset=(target.pos-e.pos)*V(1,0,1)
+			local offset=(S.waypoint(r,e.pos,target.pos)-e.pos)*V(1,0,1)
 			if offset.Magnitude>0 then
 				e.dir=offset.Unit
 				if offset.Magnitude>2.6*e.size then
@@ -122,16 +117,15 @@ function Swarm.step(r,t,dt)
 						dir=Vector3.new(dir.Z,0,-dir.X)
 						if workspace:Raycast(r.spec.origin+e.pos,dir*2,r.params) then dir=-dir end
 					end
-					e.pos+=dir*dt*math.min(15,5+r.wave*.64+(if e.kind=="Electric" then 4 else 0))/math.sqrt(e.size)
+					e.pos+=dir*dt*math.min(15,5+r.wave*.64)/math.sqrt(e.size)
 				end
 			end
-			if d<(if e.kind=="Toxic" then 10 else 4.2*e.size) and e.attack<=t and (not r.params or not workspace:Raycast(r.spec.origin+e.pos,target.pos-e.pos,r.params)) then
+			if d<4.2*e.size and e.attack<=t and (not r.params or not workspace:Raycast(r.spec.origin+e.pos,target.pos-e.pos,r.params)) then
 				target.hp=math.max(0,target.hp-math.ceil((8+r.wave*.6)*e.size))
-				if e.kind=="Frost" then target.chill=t+2
-				elseif e.kind=="Fire" then target.burn=t+4
-				elseif e.kind=="Toxic" then target.poison=t+5
-				elseif e.kind=="Electric" then target.shock=t+.42
-				elseif e.kind=="Titan" then
+				if e.mutation=="Ice" then target.chill=t+2
+				elseif e.mutation=="Fire" then target.burn=t+4
+				end
+				if e.kind=="Boss" then
 					for _,other in r.players do
 						if other~=target and (other.pos-e.pos).Magnitude<13 then other.hp=math.max(0,other.hp-14) end
 					end
@@ -143,7 +137,7 @@ function Swarm.step(r,t,dt)
 end
 function Swarm.attack(r,p,t,blade,aim)
 	if not p.mag then Swarm.load(p) end
-	if p.hp<=0 or t<p.shock or (not blade and (p.reload>0 or p.ammo==0)) then return end
+	if p.hp<=0 or (not blade and (p.reload>0 or p.ammo==0)) then return end
 	if t<p.nextHit or r.intermission then return end
 	local d,target=if blade then 8 else 61,nil
 	local best,head=math.huge,false
@@ -172,7 +166,7 @@ function Swarm.attack(r,p,t,blade,aim)
 		if p.ammo==0 then Swarm.reload(p,t) end
 	end
 	local crit=math.random()<p.crit
-	local dmg=math.floor(p.power*(if blade then 2.7 elseif head then 2 else 1)*(if crit then 1.65 else 1))
+	local dmg=math.floor(p.power*(if blade then 2.7 elseif head then p.head else 1)*(if crit then p.critical else 1)*(if e.mutation then .72 else 1))
 	p.damage+=math.min(dmg,e.hp)
 	e.hp-=dmg
 	if e.hp<=0 then

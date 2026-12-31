@@ -43,6 +43,9 @@ function P.release(p)
 	write(p,false,true)
 	records[p]=nil
 end
+function P.eligible(round)
+	return not round.revived and (not round.spec.practice or round.publicId~=nil)
+end
 function P.award(data,key,amount,score,low)
 	data.rounds+=1
 	amount=0

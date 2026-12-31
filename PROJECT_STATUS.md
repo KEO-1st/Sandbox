@@ -12,6 +12,21 @@ Relay.luau and Multiplayer.luau in Edit. See review/corrections for Studio captu
 The existing art/encore.blend and generator supply wearable and weapon meshes.
 Original art/audio/Relay.mp3 needs upload and permission for Mix.tracks.lobby.
 
+Survival has two connected layouts. Stand within 12 studs of a gate and click Unlock
+or press G. F fires, click aims, Q uses a knife, R reloads, E stuns and T rescues.
+One rescue excludes the team from clean rankings. Solo starts immediately. Duo / Trio
+uses invited players or a shared same-server queue. No paid revive. Only legacy-owned
+and starter outfits and skins can be equipped. Crates consume existing inventory only.
+The award policy, level thresholds and any paid revive terms remain undecided.
+
+Creator uses WASD and Q/E for flight, wheel for zoom, Shift-click for selection.
+Choose a piece, click the grid and Place copy. Move applies a change to the selection.
+The gallery has 57 entries. Use Save and Load for one snapshot alongside the draft.
+Place race pads in order. Start and Finish are marked route pads. Owner moderation
+is available in user-owned places or with a positive Studio user ID. Community
+rankings and listings are local to the current server. Descriptions use map metadata.
+No live cloud, mobile, console or high object-count performance verification.
+
 Work only in this repository on branch `sandbox`. Private origin is KEO-1st/Sandbox.
 From this directory, build with `rojo build -o Sandbox.rbxlx` when Studio is closed.
 Open the generated place, run `rojo serve` and connect to localhost:34872.

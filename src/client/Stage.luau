@@ -25,6 +25,26 @@ function Stage.prepare()
 	for _,name in {"Husk","Comet","Fin","visor","crown","jacket"} do
 		model(name,function(g) sculpt(g,name,F(),1) end)
 	end
+	model("Zombie",function(g)
+		local skull=F(0,1.65,.22)*R(.15,.16,-.19)
+		g:ball(skull,1.02,.95,.82,"leaf",10)
+		g:ball(skull*F(0,.49,-.14),1.04,.59,.83,"ink",9)
+		g:box(skull*F(0,-.33,.75),.83,.26,.14,"shade")
+		for _,s in {-1,1} do
+			g:ball(skull*F(.38*s,.09,.69),.31,.29,.13,"shade",7)
+			g:ball(skull*F(.38*s,.1,.78),.15,.18,.09,"!lemon",6)
+			g:box(skull*F(.24*s,-.23,.84),.13,.15,.1,"white")
+			g:ball(skull*F(.9*s,-.06,0),.24,.3,.23,"moss",6)
+			g:beam(V(s*.78,.53,0),V(s*1.12,.51,.91),.64,"plum")
+			g:beam(V(s*1.12,.51,.91),V(s,.64+s*.23,1.62),.44,"leaf")
+			g:ball(F(s,.64+s*.23,1.67),.31,.31,.36,"lime",6)
+			g:beam(V(.39*s,-.43,0),V(.51*s,-1.67,.24*s),.64,"blue")
+			g:box(F(.51*s,-1.79,.24*s+.1),.81,.4,1.1,"shade")
+		end
+		g:disc(F(),.8,1.52,"plum",8,1.02)
+		g:disc(F(0,-.56,0),.88,.21,"ink",8)
+		g:box(F(0,.19,.92)*R(0,0,.26),.19,1.14,.12,"gold")
+	end)
 	Looks.build(model)
 	Looks.start(templates)
 	for i=1,4 do model(i.."Prop",function(g) Arena.prop(g,i) end) end
@@ -134,7 +154,7 @@ function Stage.begin(spec,role)
 	if spec.mode=="studio" then
 		camera.CameraType=Enum.CameraType.Scriptable
 		local focus=spec.origin
-		if Players.LocalPlayer.Character then conceal(Players.LocalPlayer.Character) end
+		-- The builder remains visible during flight.
 		camera.Focus=F(focus)
 		camera.CFrame=CFrame.lookAt(focus+V(0,42,40),focus-V(0,0,-14))
 	elseif spec.steps or spec.nodes then
@@ -173,6 +193,27 @@ function Stage.rebuild(spec)
 		if scene~=holder then dispose(art) else art.Parent=holder end
 	end)
 end
+function Stage.pulse(pos)
+	if not current then return end
+	Mix.pulse()
+	local a=Instance.new("Attachment",workspace.Terrain)
+	a.WorldPosition=current.origin+pos
+	local fx=Instance.new("ParticleEmitter",a)
+	fx.Rate=0
+	fx.Speed=NumberRange.new(45)
+	fx.SpreadAngle=Vector2.new(180,180)
+	fx.Lifetime=NumberRange.new(.48)
+	fx.Size=NumberSequence.new(.94,.1)
+	fx.LightEmission=1
+	fx.Color=ColorSequence.new(Color3.fromRGB(87,235,255),Color3.fromRGB(196,133,255))
+	fx:Emit(135)
+	local light=Instance.new("PointLight",a)
+	light.Color=Color3.fromRGB(92,230,255)
+	light.Range=30
+	light.Brightness=5
+	game.TweenService:Create(light,TweenInfo.new(.48),{Brightness=0}):Play()
+	game.Debris:AddItem(a,.6)
+end
 function Stage.hit(id,pos,blade)
 	if not current then return end
 	local player=Players:GetPlayerByUserId(id)
@@ -199,20 +240,25 @@ function Stage.hit(id,pos,blade)
 	beam.Color=ColorSequence.new(if blade then Color3.fromRGB(88,255,209) else Color3.fromRGB(255,207,79))
 	beam.LightEmission=1
 	beam.Parent=muzzle
-	game.Debris:AddItem(anchor,.13)
+	local sparks=Instance.new("ParticleEmitter",anchor)
+	sparks.Rate=0
+	sparks.Lifetime=NumberRange.new(.1,.28)
+	sparks.Speed=NumberRange.new(6,14)
+	sparks.LightEmission=1
+	sparks.Size=NumberSequence.new(.39,0)
+	sparks.Color=beam.Color
+	sparks.SpreadAngle=Vector2.new(180,180)
+	sparks:Emit(12)
+	game.Debris:AddItem(anchor,.35)
 	game.Debris:AddItem(muzzle,.12)
 end
 function Stage.update(packet)
 	if not current then return end
 	local circuit=scene:FindFirstChild("Circuit")
-	local reactor=circuit and circuit:FindFirstChild("Reactor")
-	if reactor and packet.storm and reactor:GetAttribute("Phase")~=packet.storm then
-		reactor:SetAttribute("Phase",packet.storm)
-		for _,part in reactor:GetChildren() do
-			if part:IsA("BasePart") then
-				part.Color=Color3.fromHex(({Safe="54CAFF",Charging="FFBE26",Live="FF2255"})[packet.storm])
-				part.Transparency=if packet.storm=="Safe" then .68 else 0
-			end
+	if circuit and packet.doors then
+		for i in packet.doors do
+			local gate=circuit:FindFirstChild("Door"..i)
+			if gate then gate:Destroy() end
 		end
 	end
 	state=packet
@@ -222,14 +268,21 @@ function Stage.update(packet)
 		live[e.id]=true
 		local item=actors[e.id]
 		if not item then
-			item=instance("Husk")
+			item=instance(if e.id%4==0 then "Husk" else "Zombie")
 			item:ScaleTo(e.size)
-			local tint=({Fire="FF703D",Frost="62ECFF",Toxic="AFF346",Electric="F5B2FF",Titan="FF626C"})[e.kind]
+			local tint=({Fire="FF703D",Ice="62ECFF"})[e.mutation]
 			if tint then
 				local aura=Instance.new("Highlight",item)
 				aura.FillColor=Color3.fromHex(tint)
 				aura.OutlineColor=aura.FillColor
-				aura.FillTransparency=.66
+				aura.FillTransparency=.46
+				local fx=Instance.new("ParticleEmitter",item:FindFirstChildOfClass("MeshPart"))
+				fx.Color=ColorSequence.new(Color3.fromHex(tint))
+				fx.Lifetime=NumberRange.new(.32,.62)
+				fx.Rate=18
+				fx.LightEmission=.9
+				fx.Speed=NumberRange.new(2,6)
+				fx.Size=NumberSequence.new(.65,.05)
 				aura.DepthMode=Enum.HighlightDepthMode.Occluded
 			end
 			Mix.growl(e.pos+current.origin)
@@ -237,18 +290,18 @@ function Stage.update(packet)
 			local tag=Instance.new("BillboardGui")
 			tag.Name="Health"
 			tag.Adornee=item:FindFirstChildOfClass("MeshPart")
-			tag.Size=UDim2.fromOffset(83,18)
+			tag.Size=UDim2.fromOffset(125,18)
 			tag.StudsOffsetWorldSpace=V(0,e.size*3.3,0)
 			tag.Parent=item
 			local label=Instance.new("TextLabel")
 			label.Font=Enum.Font.GothamBold
-			label.TextColor3=if e.kind=="Frost" then Color3.fromRGB(93,230,255) else Color3.new(1,1,1)
+			label.TextColor3=if e.mutation=="Ice" then Color3.fromRGB(93,230,255) else Color3.new(1,1,1)
 			label.TextSize=12
 			label.BackgroundColor3=Color3.fromRGB(42,26,67)
 			label.Size=UDim2.fromScale(1,1)
 			label.Parent=tag
 		end
-		item.Health.TextLabel.Text=e.kind.."  "..e.hp
+		item.Health.TextLabel.Text=(e.mutation or "").." "..e.kind.."  "..e.hp
 	end
 	for id,item in actors do
 		if not live[id] then item:Destroy() actors[id]=nil end

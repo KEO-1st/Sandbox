@@ -1,3 +1,23 @@
+# 2026-12-31 | Survival, Creator and Studio regression
+
+Replaced the single-room survival layouts with 5 and 6 connected areas. Gates use
+proximity and no currency. Added routing, distinct zombie and robot appearances,
+two mutations, three tiers and five upgrade choices. Added impact and stun effects.
+Expanded the build grid to 288 studs across, with 57 entries, 256 placements,
+flight, Shift-click, a separate saved snapshot and generated map previews.
+Separated storefront and entrance templates after a blocked spawn camera. Removed
+legacy spending, held level advancement and made crates inventory-only.
+
+Verified 46 sources, 29 foundation and 98 feature checks, nine collision layouts,
+five simulated waves, and three Studio clients with scripted movement completing
+two social rounds and entering survival with the first gate loaded. Solo R15 verified
+gate interaction, a crossing, healing, flight, draft restoration and approved map
+launch. Measured 250943 lobby triangles and 60.25 FPS, p95 17.83ms over 180 frames
+at 1072x596. Confirmed ambience and pulse sounds loaded. Music is unavailable.
+The Sound connection closed before a survival clip could be confirmed. Studio logged
+a pre-existing ContentId warning for 203785492. Open items include live cloud and
+device tests, full co-op revives, balance, persistent publishing and final art.
+
 # 2026-12-31 | Lobby and browser corrections
 
 Replaced the unrelated dashboard tabs with a per-mode map browser. Map dioramas

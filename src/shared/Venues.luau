@@ -20,7 +20,7 @@ local function hotel(g,alt)
 		g:disc(F(10*s,28,1.15),1.35,1,"gold",8)
 	end
 	g:box(F(0,30,0),21,5,3,"ink",.8)
-	g:label(F(0,30,1.64),20,4,if alt then "STAGE  04" else "NOCTURNE","gold")
+	g:label(F(0,30,1.64),20,4,if alt then "BACKSTAGE" else "LATE CHECKOUT","gold")
 end
 local function reactor(g,alt)
 	local c=if alt then "orange" else "cyan"
@@ -44,7 +44,7 @@ local function market(g,alt)
 		g:ball(F(i*4,8.8,4),1,1.4,1,if i%2==0 then "!lemon" else "!rose",6)
 	end
 	g:box(F(0,16,-1),21,5,3,"teal",1)
-	g:label(F(0,16,.65),20,4,if alt then "MOON BAZAAR" else "JUICE CLUB","white")
+	g:label(F(0,16,.65),20,4,if alt then "NIGHT MARKET" else "FRUIT PARADE","white")
 end
 function Venues.decorate(world,base,spec)
 	if not world.draw or spec.objects or spec.steps then return end

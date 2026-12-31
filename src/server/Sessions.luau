@@ -10,6 +10,7 @@ local Motion=require(Shared.RouteMotion)
 local Charts=require(script.Parent.Charts)
 local Workshop=require(script.Parent.Workshop)
 local Progress=require(script.Parent.Progress)
+local Survival=require(Shared.Survival)
 local Swarm=require(script.Parent.Swarm)
 local V,F=Vector3.new,CFrame.new
 local remote=Instance.new("RemoteEvent")
@@ -82,11 +83,11 @@ end
 local function reward(u,text,amount,score)
 	local r=u.round
 	if r.spec.practice or r.spec.mode=="studio" then
-		if r.publicId and not r.revived then Workshop.record(r.publicId,u.player,score,r.spec.mode=="parkour") end
+		if r.publicId and Profiles.eligible(r) then Workshop.record(r.publicId,u.player,score,r.spec.mode=="parkour") end
 		leave(u,text)
 		return
 	end
-	local ranked=not r.revived
+	local ranked=Profiles.eligible(r)
 	if ranked then
 		Profiles.award(u.data,r.key,0,score,r.spec.mode=="parkour")
 		Charts.record(u.player,r.key,u.data.records[r.key],r.spec.mode=="parkour")
@@ -104,6 +105,7 @@ local function begin(list,mode,index,practice)
 	if mode=="studio" or practice then
 		local design=practice or Workshop.start(list[1])
 		spec.objects=design.objects
+		spec.author=design.author
 		spec.kind=design.mode
 		spec.duration=design.duration
 		if mode=="parkour" then spec.nodes=B.route(spec.objects) end
@@ -118,7 +120,10 @@ local function begin(list,mode,index,practice)
 	if spec.objects then
 		for _,a in spec.objects do if a[1]==13 then table.insert(r.medkits,B.point(a)) end end
 	else
-		for _,s in {-1,1} do table.insert(r.medkits,V(34*s,0,if index==1 then 9 else -21)) end
+		if mode=="zombie_survival" then
+			Survival.init(r)
+			for i,pos in r.rooms do if i>1 then table.insert(r.medkits,pos) end end
+		end
 	end
 	r.params=RaycastParams.new()
 	r.params.FilterType=Enum.RaycastFilterType.Include
@@ -251,7 +256,7 @@ local function resolve(r,t)
 			local soloWins=others==0 and one>0
 			for _,u in table.clone(r.players) do
 				local won=soloWins==(u.role=="Murderer" or u.role=="Seeker")
-				local score=(u.data.records[r.key] or 0)+(if won then 1 else 0)
+				local score=(if r.publicId then Workshop.best(r.publicId,u.player) else u.data.records[r.key] or 0)+(if won then 1 else 0)
 				if elapsed<8 then leave(u,"Match cancelled")
 				else reward(u,if won then "Victory" else "Round over",if won then 25 else 6,score) end
 			end
@@ -309,10 +314,12 @@ local function update(r,t,dt)
 		end
 		if mode=="parkour" then race(r,u,t)
 		elseif mode=="studio" then
-			if u.pos.Magnitude>12 then teleport(u,r.spec.origin+V(0,4,0)) end
+			root.Anchored=true
 		else
 			if mode=="zombie_survival" and u.hp<=0 and not u.bleed then u.bleed=t+18 end
-			if u.hp>0 and (math.max(math.abs(u.pos.X),math.abs(u.pos.Z))>50 or math.abs(u.pos.Y)>17) then
+			local outside=math.max(math.abs(u.pos.X),math.abs(u.pos.Z))>(if r.spec.objects then 155 else 50)
+			if r.rooms then outside=not r.access[Survival.cell(r.rooms,u.pos)] end
+			if u.hp>0 and (outside or u.pos.Y< -15 or u.pos.Y>(if r.spec.objects then 108 else 17)) then
 				teleport(u,r.spec.origin+V(0,4,0))
 			end
 			local held=u.hp<=0 or (u.role=="Seeker" and elapsed<15)
@@ -337,7 +344,7 @@ local function update(r,t,dt)
 			remaining=math.ceil(r.duration-elapsed),wave=r.wave,enemies=r.enemies,hp=u.hp,maxHP=u.maxHP,
 			ammo=u.ammo,mag=u.mag,reload=math.max(0,u.reload-t),pulse=math.max(0,u.nextPulse-t),
 			down=if u.bleed then math.max(0,u.bleed-t) else nil,
-			storm=r.storm,alert=if r.warning then r.warning elseif t<u.burn then "BURN" elseif t<u.chill then "FROST" elseif t<u.poison then "TOXIC" elseif t<u.shock then "SHOCK" else nil,
+			doors=r.open,near=Survival.near(r,u),alert=if t<u.burn then "BURN" elseif t<u.chill then "ICE" else nil,
 			hazard=if mode=="parkour" and r.spec.map==3 then Motion.hot(3,3,workspace:GetServerTimeNow()) else false,
 			kills=u.kills,step=u.step,people=people,upgrade=u.upgrade,rest=r.intermission and math.ceil(r.intermission-t)})
 	end
@@ -376,25 +383,37 @@ local function request(player,cmd,i,j,k)
 	local u=users[player]
 	if not u or type(cmd)~="string" then return end
 	local t=os.clock()
-	if t<(u.allow or 0) then return end
-	u.allow=t+.085
+	local channel=if cmd=="unlock" then "gateAt" elseif cmd=="fly" then "flyAt" else "allow"
+	if t<(u[channel] or 0) then return end
+	u[channel]=t+.085
 	if cmd=="ready" then profile(u) return end
 	if cmd=="leave" then leave(u,"Back in the lobby") return end
 	if u.queue or not rig(u) then return end
 	local r=u.round
 	if r then
-		if r.spec.mode=="studio" then u.allow=t+.18 edit(u,cmd,i,j)
+		if r.spec.mode=="studio" then
+			if cmd=="fly" then
+				if typeof(i)=="Vector3" and i.Magnitude<300 then
+					local v=V(math.clamp(i.X,-144,144),math.clamp(i.Y,4,112),math.clamp(i.Z,-144,144))
+					teleport(u,r.spec.origin+v)
+				end
+			else
+				u.allow=t+.18
+				edit(u,cmd,i,j)
+			end
 		elseif cmd=="retry" and r.path then reset(u)
 		elseif cmd=="fire" then
 			local aim=if typeof(j)=="Vector3" and j.Magnitude>.99 and j.Magnitude<1.01 then j.Unit else nil
 			attack(u,t,i==true,aim)
+		elseif cmd=="unlock" and r.rooms then Survival.unlock(r,u)
 		elseif cmd=="reload" and r.spec.mode=="zombie_survival" then Swarm.reload(u,t)
-		elseif cmd=="pulse" and r.spec.mode=="zombie_survival" and Swarm.pulse(r,u,t) then send(u,"toast","Shockwave   /   3s stun")
+		elseif cmd=="pulse" and r.spec.mode=="zombie_survival" and Swarm.pulse(r,u,t) then
+			for _,v in r.players do send(v,"pulse",u.pos) end
 		elseif cmd=="revive" and r.spec.mode=="zombie_survival" and u.hp>0 then
 			for _,v in r.players do
 				if v.hp<=0 and v.bleed and t<v.bleed and (v.pos-u.pos).Magnitude<9 and not workspace:Raycast(u.pos+r.spec.origin,v.pos-u.pos,r.params) then
 					r.revived=true
-					v.hp=math.ceil(v.maxHP*.6) v.bleed=nil v.burn=0 v.poison=0 u.revives+=1
+					v.hp=math.ceil(v.maxHP*.6) v.bleed=nil v.burn=0 v.chill=0 u.revives+=1
 					send(v,"toast","Revived by "..player.Name)
 					return
 				end

@@ -37,6 +37,15 @@ local function fx(key,speed,vol,parent)
 end
 function Mix.tap() fx("tap",1.6,.34) end
 function Mix.fire(blade) fx(if blade then "jump" else "shot",if blade then 1.65 else 1.9,.25) end
+function Mix.hurt() fx("hit",.69,.54) end
+function Mix.reload()
+	fx("tap",.74,.42)
+	task.delay(.23,function() fx("hit",1.7,.38) end)
+end
+function Mix.pulse()
+	fx("shot",.66,.33)
+	fx("jump",.58,.52)
+end
 function Mix.reward(win)
 	fx("tap",if win then 1.2 else .77,.5)
 	task.delay(.12,function() fx("tap",if win then 1.85 else .54,.46) end)

@@ -135,6 +135,9 @@ toggle=function(key)
 	if active or queued then return end
 	if panel.Visible and (menu==key or key=="all") then base() else render(key) end
 end
+local unlock=box(gui,"Unlock",0,0,180,40,gold,"Unlock   [G]",16,ink,function() send("unlock") end)
+pin(unlock,.5,.67,0,0)
+unlock.Visible=false
 local combat={{"Fire","fire",false},{"Blade","fire",true},{"Load","reload"},{"Pulse","pulse"},{"Rescue","revive"}}
 local function begin(spec,assignment)
 	active,queued,role,mode,packet=spec,nil,assignment,spec.mode,nil
@@ -160,19 +163,23 @@ end
 local function update(s)
 	if not active then return end
 	Stage.update(s)
+	unlock.Visible=s.near~=nil
 	hp.Size=UDim2.fromOffset(352*s.hp/s.maxHP,4)
 	hp.BackgroundColor3=C(if s.hp<30 then pink else mint)
 	if mode=="parkour" then
-		title.Text=("%s    /    %.2f s"):format(if active.practice then "Test run" else A[mode].maps[active.map],s.seconds)
+		title.Text=("%s    /    %.2f s"):format(if active.author then active.author elseif active.practice then "Test run" else A[mode].maps[active.map],s.seconds)
 		caption.Text=if s.seconds==0 then (if active.ghost then "Race your mint ghost" else "Move forward to start") else ("Jump  %d / %d    •    Follow the arrows"):format(s.step-1,if active.nodes then #active.nodes-1 else #active.steps)
 	elseif mode=="studio" then
 		return
 	elseif mode=="zombie_survival" then
+		if packet and packet.hp>s.hp then Mix.hurt() end
+		if packet and packet.wave~=s.wave then Mix.reward(true) end
+		if packet and packet.reload==0 and s.reload>0 then Mix.reload() end
 		title.Text="WAVE "..s.wave.."    /    "..s.hp.." HP    /    "..s.kills.." KOs"
 		local ammo=if s.reload>0 then "Reload "..math.ceil(s.reload) else s.ammo.." / "..s.mag
 		caption.Text=if s.rest then "Next wave in "..s.rest else ammo.."   •   Pulse "..(if s.pulse>0 then math.ceil(s.pulse).."s" else "ready").."   "..(s.alert or "")
 		if packet and s.upgrade~=packet.upgrade then
-			if s.upgrade then actions({{"Power","boost",1},{"Health","boost",2},{"Critical","boost",3},{"Agility","boost",4}})
+			if s.upgrade then actions({{"Damage","boost",1},{"Health","boost",2},{"Crit dmg","boost",3},{"Speed","boost",4},{"Headshot","boost",5}})
 			else actions(combat) end
 		end
 	else
@@ -222,8 +229,10 @@ return function()
 			caption.Text=if d then "Starting in "..d elseif b then ("Waiting for players   %d / %d"):format(b,c) else ""
 		elseif cmd=="begin" then begin(a,b)
 		elseif cmd=="state" then update(a)
+		elseif cmd=="pulse" then Stage.pulse(a)
 		elseif cmd=="hit" then Stage.hit(a,b,c)
 		elseif cmd=="home" then
+			unlock.Visible=false
 			Atelier.close()
 			Stage.clear()
 			queued,active,packet=nil,nil,nil
@@ -256,6 +265,7 @@ return function()
 			send("fire",false,aim)
 		elseif key=="Q" then send(if role=="Hider" then "prop" else "fire",true)
 		elseif key=="R" then send(if mode=="parkour" then "retry" else "reload")
+		elseif key=="G" then send("unlock")
 		elseif key=="E" then send("pulse")
 		elseif key=="T" then send("revive") end
 	end)

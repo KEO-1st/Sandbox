@@ -37,14 +37,21 @@ local function preview(parent,mode,index,user)
 	view.CurrentCamera=cam
 	local spec={preview=true,origin=Vector3.zero,mode=mode,map=index}
 	if user then spec.objects=user.objects elseif mode=="parkour" then spec.steps=A.courses[index] end
-	local focus=if spec.steps then Vector3.new(0,0,-40) else Vector3.zero
-	local range=if user then 2.4 elseif spec.steps then .82 elseif mode=="zombie_survival" then 1.65 else 1
-	cam.FieldOfView=47
-	cam.CFrame=CFrame.lookAt(focus+Vector3.new(50,91,85)*range,focus)
+		cam.FieldOfView=47
+
 	do
 		local model=require(Shared.Arena).build(spec,true)
 		if not view.Parent then model:Destroy() return end
 		model.Parent=view
+		if user then
+			local floor=model:FindFirstChild("Studio floor")
+			if floor then floor:Destroy() end
+		end
+		local center,size=model:GetBoundingBox()
+		local focus=center.Position
+		local range=math.max(size.X*.65,size.Y,size.Z,14)
+		local dir=if mode=="parkour" then Vector3.new(1.05,.7,.15) else Vector3.new(.42,.84,.83)
+		cam.CFrame=CFrame.lookAt(focus+dir*range,focus)
 	end
 end
 function board.show(p,key,data,boards,crew,offer,catalog,go,send,close,result)
@@ -139,10 +146,10 @@ function board.show(p,key,data,boards,crew,offer,catalog,go,send,close,result)
 			local owned=row[4]==0 or data.items[tostring(i)]
 			box(p,"Color",429,y,9,57,row[3])
 			title(p,449,y+14,187,row[2],16)
-			btn("Equip"..i,642,y,179,56,if data.wear[row[1]]==i then "Unequip" elseif owned then "Equip" else row[4].." ◆",if owned then mint else deep,function() send("equip",i) end)
+			btn("Equip"..i,642,y,179,56,if data.wear[row[1]]==i then "Unequip" elseif owned then "Equip" else "Locked",if owned then mint else deep,if owned then function() send("equip",i) end else nil)
 		end
-		title(p,430,372,180,data.coins.." ◆",18,gold)
-		btn("Crate",596,358,226,57,"Open crate   /   35 ◆",gold,function() send("crate") end)
+		title(p,430,372,180,"Crates   "..data.crates,18,gold)
+		btn("Crate",596,358,226,57,"Open crate",if data.crates>0 then gold else deep,if data.crates>0 then function() send("crate") end else nil)
 	elseif key=="settings" then
 		for i,id in {"music","effects","ambient","motion","contrast"} do
 			local y=83+(i-1)*60
@@ -156,7 +163,7 @@ function board.show(p,key,data,boards,crew,offer,catalog,go,send,close,result)
 				btn(id.."Up",765,y,55,38,"+",deep,function() adjust(10) end)
 			else btn(id,602,y,218,38,if value==1 then "Enabled" else "Off",if value==1 then mint else deep,function() adjust(0) end) end
 		end
-		info(184,395,"Master music awaits Roblox audio permission. Effects and ambience are live.")
+		info(184,395,"Music needs an approved Roblox upload. Effects and ambience use local sounds.")
 	elseif key=="result" then
 		title(p,185,101,638,result.title,32,mint)
 		info(186,157,A[result.mode].title.."    /    "..result.kills.." KOs    /    "..result.damage.." damage    /    "..result.revives.." rescues")

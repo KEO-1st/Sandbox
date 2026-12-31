@@ -2,14 +2,14 @@
 local F,A,V=CFrame.new,CFrame.Angles,Vector3.new
 local pi=math.pi
 local brands={
-	{"POP!","pink","lemon","grape","BUBBLE BAR"},
-	{"KICKS","orange","cyan","blue","FRESH DROPS"},
-	{"COSMO","violet","mint","plum","SKINS"},
-	{"SWAP","cyan","pink","glass","TRADING"},
-	{"BENTO","red","lemon","orange","SNACKS"},
-	{"ZIP","lime","sky","teal","GEAR"},
-	{"NOIR","grape","rose","plum","CASE FILES"},
-	{"VOLT","gold","lime","coal","POWER UP"},
+	{"HIDE & SEEK","pink","lemon","grape","?"},
+	{"PARKOUR","orange","cyan","blue","↑"},
+	{"LOCKER","violet","mint","plum","OUTFITS"},
+	{"CREATOR","cyan","pink","glass","+"},
+	{"HIDE & SEEK","red","lemon","orange","?"},
+	{"PARKOUR","lime","sky","teal","↑"},
+	{"MURDER MYSTERY","grape","rose","plum","?"},
+	{"ZOMBIE SURVIVAL","gold","lime","coal","×"},
 }
 local function store(g,index)
 	local title,c,trim,wall,small=table.unpack(brands[index])
@@ -107,7 +107,7 @@ local function podium(g,c)
 end
 return function(w)
 	local function shop(i,x,z,y)
-		w:place(brands[i][1],F(x,0,z)*A(0,y,0),function(g) store(g,i) end)
+		w:place("Store"..i,F(x,0,z)*A(0,y,0),function(g) store(g,i) end)
 	end
 	for _,s in {-1,1} do
 		for j,z in {60,90,137} do

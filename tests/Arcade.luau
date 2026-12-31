@@ -23,7 +23,7 @@ local function run()
 					hits+=1
 				end
 			end
-			assert(hits==(if spec.steps then #spec.steps+1 elseif mode=="zombie_survival" then 7 else 13))
+			if mode=="zombie_survival" then assert(hits>70 and scene:FindFirstChild("Door4")) else assert(hits==(if spec.steps then #spec.steps+1 else 13)) end
 			scene:Destroy()
 		end
 	end
@@ -34,13 +34,13 @@ local function run()
 	for i=1,3000 do
 		local t=i*.05
 		swarm.step(r,t,.05)
-		for _,e in r.enemies do kinds[e.kind]=true end
+		for _,e in r.enemies do kinds[e.kind]=true if e.mutation then kinds[e.mutation]=true end end
 		swarm.attack(r,p,t,false)
 		assert(not swarm.attack(r,p,t,false))
 		if r.wave==5 and r.intermission then break end
 	end
 	assert(r.wave==5 and p.upgrade and p.kills==45)
-	assert(kinds.Husk and kinds.Guard and kinds.Frost and kinds.Titan)
+	assert(kinds.Zombie and kinds["Mini-boss"] and kinds.Ice and kinds.Fire and kinds.Boss)
 	swarm.step(r,r.intermission+.1,.05)
 	assert(r.wave==6 and not p.upgrade)
 	return "PASS 9 arena collision layouts, record direction, no automatic rewards, waves 1-5, upgrade and cooldown"

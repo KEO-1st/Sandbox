@@ -12,8 +12,11 @@ return function(scene,spec)
 		obj.Parent=scene
 	end
 	place("Cloudbank",F(0,123,-90))
-	if spec.objects then
-		for i=1,16 do place("Crown",R(0,i*pi/8,0)*F(0,-102,-288),1.45) end
+	if spec.objects or spec.mode=="zombie_survival" then
+		for i=1,22 do
+			place("Crown",R(0,i*pi/11,0)*F(0,-86+math.cos(i*4)*23,-312),1.65)
+		end
+		for i=1,4 do place("Cloudbank",R(0,i*pi/2,0)*F(0,98,-285)) end
 		return
 	end
 	if spec.steps then

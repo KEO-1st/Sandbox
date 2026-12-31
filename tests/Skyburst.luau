@@ -11,6 +11,10 @@ local function floor(x,y,z)
 	local hit=workspace:Raycast(Vector3.new(x,y+5,z),Vector3.new(0,-8,0),params)
 	assert(hit and hit.Normal.Y>.7,("Missing floor near %d,%d"):format(x,z))
 end
+for _,name in {"LOCKER","PARKOUR","HIDE & SEEK","MURDER MYSTERY","ZOMBIE SURVIVAL","CREATOR"} do
+	local arch=art:FindFirstChild(name)
+	assert(arch and arch:FindFirstChild("Shell") and arch.Shell.Size.Z<10,"Blocked entrance "..name)
+end
 local checks=0
 for x=-210,210,5 do
 	for z=-190,190,5 do
