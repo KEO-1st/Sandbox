@@ -18,6 +18,28 @@ end
 function G.new(parent,draw,physics)
 	return setmetatable({root=parent,draw=draw,physics=physics,templates={},unique=0,total=0},G)
 end
+-- Small viewport dioramas share the placements and palette without allocating EditableMeshes.
+function G:preview()
+	self.draw=true
+	self.physics=false
+	self.face=function() end
+	self.light=function() end
+	self.label=function() end
+	local function solid(g,cf,w,h,d,c,kind)
+		if math.max(w,h,d)<1.25 or g.count>360 then return end
+		local p=Instance.new("Part")
+		p.Shape=kind or Enum.PartType.Block
+		p.Color=color(c:gsub("^!",""))
+		p.Anchored=true
+		p.Size=V(w,h,d)
+		p.CFrame=cf
+		p.Parent=g.group
+		g.count+=1
+	end
+	self.box=function(g,cf,w,h,d,c) solid(g,cf,w,h,d,c) end
+	self.disc=function(g,cf,r,h,c) solid(g,cf*A(0,0,pi/2),h,2*r,2*r,c,Enum.PartType.Cylinder) end
+	self.ball=function(g,cf,x,y,z,c) solid(g,cf,x*2,y*2,z*2,c,Enum.PartType.Ball) end
+end
 function G:place(name,cf,make)
 	local template=self.templates[name]
 	if not template then

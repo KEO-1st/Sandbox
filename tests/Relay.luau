@@ -21,17 +21,17 @@ local function test()
 	local u={player=p,data={coins=120,rounds=0},kills=2,damage=63,revives=1}
 	local d=u.data
 	P.init(d)
-	check(P.buy(d,1)=="Solar shield equipped" and d.coins==120,"free")
-	P.buy(d,2) P.buy(d,2)
-	check(d.coins==95 and not d.wear.visor,"single charge")
+	check(P.buy(d,7)=="Track jacket equipped" and d.coins==120,"free")
+	P.buy(d,8) P.buy(d,8)
+	check(d.coins==85 and not d.wear.outfit,"single charge")
 	P.crate(d) P.crate(d)
 	local count=0
 	for _ in d.items do count+=1 end
-	check(count==3 and d.coins==25,"duplicate protection")
+	check(count==3 and d.coins==15,"duplicate protection")
 	P.crate(d)
-	check(d.coins==25,"overspend")
+	check(d.coins==15,"overspend")
 	for _,mode in {"parkour","murder_mystery","hide_seek","zombie_survival"} do P.round(u,mode,"Victory",10) end
-	check(d.xp==120 and d.coins==120 and d.stats.damage==252,"variety goal and level")
+	check(d.xp==nil and d.level==1 and d.coins==15 and d.stats.damage==252,"no invented rewards")
 	local draft=W.start(u)
 	check(not W.test(u),"empty map")
 	for _,a in {{1,0,0,0,0,1,8},{12,48,0,97,0,1,1},{-1,2,3,4,2,1,1},{1,0/0,0,0,0,1,1}} do

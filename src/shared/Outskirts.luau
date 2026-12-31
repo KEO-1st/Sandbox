@@ -101,7 +101,7 @@ local function clock(g)
 		end
 	end
 	g:hit(F(0,25,0),19,50,19)
-	g:label(F(0,8,11),18,5,"NIGHTSHIFT","lemon")
+	g:label(F(0,8,11),18,5,"MURDER MYSTERY","lemon")
 end
 local function pavilion(g)
 	for i=0,8 do

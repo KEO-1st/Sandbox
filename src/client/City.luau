@@ -1,10 +1,8 @@
 local Players=game:GetService("Players")
-local C=require(game.ReplicatedStorage.Shared.Collection)
 local Run=game:GetService("RunService")
 local Mix=require(script.Parent.Mix)
 local K=require(script.Parent.Kit)
 local City={}
-local stars={}
 local function particles(pos,water)
 	local a=Instance.new("Attachment",workspace.Terrain)
 	a.WorldPosition=pos
@@ -20,19 +18,10 @@ local function particles(pos,water)
 	fx.Color=ColorSequence.new(if water then Color3.fromRGB(88,222,255) else Color3.fromRGB(255,185,56),Color3.fromRGB(255,248,231))
 	return fx
 end
-function City.refresh(data)
-	for i,v in stars do v.Enabled=not data.stamps[tostring(i)] end
-end
 function City.start(art)
-	for i,b in C.beacons do
-		local a=Instance.new("Attachment",workspace.Terrain)
-		a.WorldPosition=Vector3.new(b[1],(b[4] or 0)+5,b[2])
-		local gui=Instance.new("BillboardGui",a)
-		gui.Size=UDim2.fromOffset(66,54)
-		gui.MaxDistance=75
-		gui.Adornee=a
-		K.box(gui,"Stamp",12,4,42,42,K.ink,"★",29,K.gold)
-		stars[i]=gui
+	local palms={}
+	for _,obj in art:GetChildren() do
+		if obj.Name=="Palm" then palms[obj]=obj:GetPivot() end
 	end
 	local effects={particles(Vector3.new(0,5,181),true)}
 	for _,s in {-1,1} do
@@ -54,7 +43,7 @@ function City.start(art)
 		for _,fx in effects do fx.Enabled=K.motion and (fx.Parent.WorldPosition-pos).Magnitude<90 end
 		if K.motion then
 			burst:PivotTo(start*CFrame.Angles(0,0,os.clock()*.2))
-			for i,v in stars do v.StudsOffset=Vector3.new(0,.42*math.sin(os.clock()*2+i),0) end
+			for obj,cf in palms do if obj.Parent and (cf.Position-pos).Magnitude<95 then obj:PivotTo(cf*CFrame.Angles(0,0,.035*math.sin(os.clock()*1.65+cf.X))) end end
 		end
 	end)
 

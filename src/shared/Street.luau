@@ -129,10 +129,10 @@ return function(w)
 		w:place("Streamers",F(s*45,0,24)*A(0,s*.37,0),flags)
 	end
 	for _,z in {73,103,134} do w:place("Streamers",F(0,0,z),flags) end
-	for _,a in {{"MARKET STREET","pink",0,49,pi},{"TIDE GARDENS","cyan",0,152,pi},
-		{"HIDEAWAY","lime",-133,16,pi/2},{"SKY RUSH","gold",134,16,-pi/2},
-		{"OVERDRIVE","lime",139,-91,0},{"NIGHTSHIFT","pink",-140,-91,0},
-		{"CREATOR YARD","orange",0,-93,0}} do
+	for _,a in {{"LOCKER","pink",0,49,pi},
+		{"HIDE & SEEK","lime",-133,16,pi/2},{"PARKOUR","gold",134,16,-pi/2},
+		{"ZOMBIE SURVIVAL","lime",139,-91,0},{"MURDER MYSTERY","pink",-140,-91,0},
+		{"CREATOR","orange",0,-93,0}} do
 		w:place(a[1],F(a[3],0,a[4])*A(0,a[5],0),function(g) arch(g,a[1],a[2]) end)
 	end
 	for _,a in {{"lime",-169,30},{"orange",166,35},{"cyan",0,181},{"pink",-140,-125},

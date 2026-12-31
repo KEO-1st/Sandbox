@@ -1,25 +1,16 @@
 # Sandbox | Skyburst
 
-Build with rojo build -o SkyburstRelay.rbxlx. Press Play, then M or the bottom dock.
-F auto-targets, click aims, Q uses a blade or changes prop, R reloads or resets, E
-stuns, T rescues. Parties and map listings are server-local. A leader can take the party into an approved map. Temporary swaps exchange
-appearances only. Studio keeps session data. Cloud saves and mesh budgets need live tests.
+Build with rojo build -o SandboxReview.rbxlx. M opens Play. Walk to the signs or
+choose a mode, select a map and press Play. Invite nearby players in the lobby.
+Community submissions need owner approval and expire with the server. Studio uses
+session data. Live saves and global boards require published testing. Clean wave
+scores use new keys. Previous scores are preserved separately. Player levels are
+held pending approved progression rules. No new coins or XP are granted.
 
-Creator Yard has one draft per player. Click the grid, adjust Y, place copies or select
-with Prev/Next, then Move or Delete. WASD flies, Q/E adjusts altitude. Place race pads
-in route order. Submit creates a separate snapshot. Owner moderation is available
-for user-owned experiences, or positive user IDs in Studio. Listings expire with the server.
-Run node tools/check.mjs in Edit plus tests/Arcade.luau, Relay.luau and Multiplayer.luau.
-The last test starts three Studio clients and accepts invites. Global chart writes require a live server. See review/relay. No paid purchases enabled.
-
-The Blender generator art/encore.py writes encore.blend and EncoreData.luau.
-Mix uses local Roblox sounds. Upload art/audio/Relay.mp3 with experience permission
-before configuring Mix.tracks.lobby. The WAV and continuation stay local.
-
-Switchback and the advanced course have moving pads. Ghosts replay qualifying
-personal bests recorded this session. From wave 2 leave the marked center or
-ring when it flashes amber. Community stars follow the author's current listing.
-Next test a private published server with saves, rankings and low-memory devices.
+Run node tools/check.mjs with synced Studio sources, then tests/Arcade.luau,
+Relay.luau and Multiplayer.luau in Edit. See review/corrections for Studio captures.
+The existing art/encore.blend and generator supply wearable and weapon meshes.
+Original art/audio/Relay.mp3 needs upload and permission for Mix.tracks.lobby.
 
 Work only in this repository on branch `sandbox`. Private origin is KEO-1st/Sandbox.
 From this directory, build with `rojo build -o Sandbox.rbxlx` when Studio is closed.

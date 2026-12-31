@@ -69,6 +69,7 @@ function Arena.build(spec,draw)
 	root.Name="Circuit"
 	local world=Geometry.new(root,draw,not draw)
 	local base=F(spec.origin)
+	if spec.preview then world:preview() end
 	local c=if spec.map==2 then "orange" else "sky"
 	Venues.decorate(world,base,spec)
 	if spec.objects then B.scene(world,spec) return root end

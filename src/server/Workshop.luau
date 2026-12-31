@@ -3,6 +3,14 @@ local A=require(game.ReplicatedStorage.Shared.Activities)
 local W={}
 local published,pending={},{}
 local nextId=0
+local scores={}
+function W.record(id,p,value,low)
+	if not value then return end
+	local rows=scores[id] or {}
+	scores[id]=rows
+	local old=rows[p.Name]
+	if not old or (if low then value<old else value>old) then rows[p.Name]=value end
+end
 local function clone(x)
 	return game:GetService("HttpService"):JSONDecode(game:GetService("HttpService"):JSONEncode(x))
 end
@@ -85,7 +93,10 @@ function W.list(p,favorites)
 			if a[5]%2==1 then w,h=h,w end
 			plan[i]={a[2],a[4],w,h}
 		end
-		table.insert(rows,{plan=plan,favorite=favorites and favorites[tostring(m.user)],id=m.id,author=m.author,mode=m.draft.mode,count=#m.draft.objects,plays=m.plays,likes=m.likes,
+		local leaders={}
+		for name,score in scores[m.id] or {} do table.insert(leaders,{name,score}) end
+		table.sort(leaders,function(a,b) return if m.draft.mode=="parkour" then a[2]<b[2] else a[2]>b[2] end)
+		table.insert(rows,{objects=m.draft.objects,description=A[m.draft.mode].info,scores=leaders,plan=plan,favorite=favorites and favorites[tostring(m.user)],id=m.id,author=m.author,mode=m.draft.mode,count=#m.draft.objects,plays=m.plays,likes=m.likes,
 			review=review,moderator=mod(p),vote=m.votes[p.UserId]})
 	end
 	for _,m in published do add(m,false) end

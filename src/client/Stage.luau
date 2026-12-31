@@ -25,6 +25,7 @@ function Stage.prepare()
 	for _,name in {"Husk","Comet","Fin","visor","crown","jacket"} do
 		model(name,function(g) sculpt(g,name,F(),1) end)
 	end
+	Looks.build(model)
 	Looks.start(templates)
 	for i=1,4 do model(i.."Prop",function(g) Arena.prop(g,i) end) end
 end

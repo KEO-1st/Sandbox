@@ -53,29 +53,6 @@ local function teleport(u,pos)
 	u.last=pos
 	u.grace=os.clock()+.6
 end
-local function trail(u)
-	local root=rig(u)
-	if not root then return end
-	local old=root:FindFirstChild("SkyTrail")
-	if old then old:Destroy() end
-	local row=A.trails[u.data.trail]
-	if not row or (u.round and u.round.spec.mode=="hide_seek") then return end
-	local tr=Instance.new("Trail")
-	tr.Name="SkyTrail"
-	tr.Color=ColorSequence.new(Color3.fromHex(row[2]),Color3.fromRGB(255,248,216))
-	tr.Transparency=NumberSequence.new(.12,1)
-	tr.Lifetime=.49
-	tr.LightEmission=.85
-	for i=0,1 do
-		local name="Ribbon"..i
-		local a=root:FindFirstChild(name) or Instance.new("Attachment")
-		a.Name=name
-		a.Position=V(0,i*1.45-1,.85)
-		a.Parent=root
-		tr["Attachment"..i]=a
-	end
-	tr.Parent=root
-end
 local function unqueue(u)
 	if not u.queue then return end
 	local q=queues[u.queue]
@@ -97,28 +74,32 @@ local function leave(u,message)
 		local _,hum=rig(u)
 		if hum then hum.WalkSpeed=16 u.player.Character.HumanoidRootPart.Anchored=false end
 		teleport(u,V(0,4,32))
-		trail(u)
+
 	end
 	send(u,"home")
 	profile(u,message)
 end
 local function reward(u,text,amount,score)
 	local r=u.round
-	if r.spec.practice or r.spec.mode=="studio" then leave(u,text) return end
-	if r.spec.mode=="zombie_survival" and score==0 and u.kills==0 then
-		leave(u,"Defeat   /   Defeat a husk to earn XP")
+	if r.spec.practice or r.spec.mode=="studio" then
+		if r.publicId and not r.revived then Workshop.record(r.publicId,u.player,score,r.spec.mode=="parkour") end
+		leave(u,text)
 		return
 	end
-	local n=Profiles.award(u.data,r.key,amount,score,r.spec.mode=="parkour")
-	Charts.record(u.player,r.key,u.data.records[r.key],r.spec.mode=="parkour")
-	local result=Progress.round(u,r.spec.mode,text,n)
+	local ranked=not r.revived
+	if ranked then
+		Profiles.award(u.data,r.key,0,score,r.spec.mode=="parkour")
+		Charts.record(u.player,r.key,u.data.records[r.key],r.spec.mode=="parkour")
+	end
+	local result=Progress.round(u,r.spec.mode,text)
+	result.revived=r.revived
 	leave(u)
 	send(u,"result",result)
 end
 local function begin(list,mode,index,practice)
 	local slot=1
 	while rounds[slot] do slot+=1 end
-	local key=mode..index
+	local key=mode..index..(if mode=="zombie_survival" then "_clean" else "")
 	local spec={origin=V(1200+slot*760,200,0),mode=mode,map=index,practice=practice~=nil}
 	if mode=="studio" or practice then
 		local design=practice or Workshop.start(list[1])
@@ -128,6 +109,7 @@ local function begin(list,mode,index,practice)
 		if mode=="parkour" then spec.nodes=B.route(spec.objects) end
 	elseif mode=="parkour" then spec.steps=A.courses[index] end
 	local r={spec=spec,players=list,key=key,slot=slot,serial=0,wave=0,started=os.clock(),enemies={}}
+	r.publicId=practice and practice.publicId
 	r.soloPreview=practice and #list==1
 	r.model=Arena.build(spec,false)
 	r.model.Parent=workspace
@@ -173,7 +155,7 @@ local function begin(list,mode,index,practice)
 		if index==2 and u.role=="Hider" then u.prop=4 end
 		if mode=="zombie_survival" then u.pos=V((i-1)*5,4,0) end
 		teleport(u,spec.origin+u.pos)
-		trail(u)
+
 		send(u,"begin",spec,u.role)
 	end
 end
@@ -397,7 +379,7 @@ local function request(player,cmd,i,j,k)
 	if t<(u.allow or 0) then return end
 	u.allow=t+.085
 	if cmd=="ready" then profile(u) return end
-	if cmd=="leave" then leave(u,"Back at The Pulse") return end
+	if cmd=="leave" then leave(u,"Back in the lobby") return end
 	if u.queue or not rig(u) then return end
 	local r=u.round
 	if r then
@@ -411,6 +393,7 @@ local function request(player,cmd,i,j,k)
 		elseif cmd=="revive" and r.spec.mode=="zombie_survival" and u.hp>0 then
 			for _,v in r.players do
 				if v.hp<=0 and v.bleed and t<v.bleed and (v.pos-u.pos).Magnitude<9 and not workspace:Raycast(u.pos+r.spec.origin,v.pos-u.pos,r.params) then
+					r.revived=true
 					v.hp=math.ceil(v.maxHP*.6) v.bleed=nil v.burn=0 v.poison=0 u.revives+=1
 					send(v,"toast","Revived by "..player.Name)
 					return
@@ -424,9 +407,9 @@ local function request(player,cmd,i,j,k)
 		return
 	end
 	if cmd=="join" then launch(u,i,j,k)
-	elseif cmd=="invite" or cmd=="swap" or cmd=="accept" or cmd=="disband" then Crew.request(u,cmd,i)
+	elseif cmd=="invite" or cmd=="accept" or cmd=="disband" then Crew.request(u,cmd,i)
 	elseif cmd=="charts" and type(i)=="string" and modes[i] and type(j)=="number" and A[i].maps[j] then
-		local key=i..j
+		local key=i..j..(if i=="zombie_survival" then "_clean" else "")
 		Charts.get(key,boards()[key] or {},function(rows,source)
 			if users[player] then send(u,"charts",rows,source,A[i].maps[j]) end
 		end)
@@ -440,6 +423,10 @@ local function request(player,cmd,i,j,k)
 				for _,v in u.crew do if v.round or v.queue or not rig(v) then send(u,"toast","Party member unavailable") return end end
 				members=table.clone(u.crew)
 			end
+			if cmd=="visit" then
+				if #members<A[design.mode].min then send(u,"toast","Invite more players in the lobby") return end
+				design.publicId=i
+			end
 			begin(members,design.mode,1,design)
 		else send(u,"catalog",Workshop.list(player,u.data.favorites)) end
 	elseif cmd=="equip" or cmd=="crate" then
@@ -450,18 +437,7 @@ local function request(player,cmd,i,j,k)
 		u.data.settings[i]=math.clamp(j,0,if i=="motion" or i=="contrast" then 1 else 100)
 		profile(u)
 	elseif cmd=="build" then begin({u},"studio",1)
-	elseif cmd=="shop" and type(i)=="number" and A.trails[i] then
-		local d=u.data
-		local key=tostring(i)
-		local price=A.trails[i][3]
-		if not d.owned[key] then
-			if d.coins<price then profile(u,"Earn "..(price-d.coins).." more coins") return end
-			d.coins-=price
-			d.owned[key]=true
-		end
-		d.trail=if d.trail==i then 0 else i
-		trail(u)
-		profile(u,if d.trail==0 then "Trail removed" else A.trails[i][1].." equipped")
+
 	end
 end
 return function()
@@ -475,9 +451,9 @@ return function()
 		player.CharacterAdded:Connect(function(char)
 			if u.round or u.queue then leave(u,"Character reset") end
 			char:WaitForChild("HumanoidRootPart",10)
-			trail(u)
+
 		end)
-		trail(u)
+
 		profile(u)
 	end
 	Players.PlayerAdded:Connect(add)
@@ -503,13 +479,7 @@ return function()
 		if t>nextQueue then
 			tickQueues(t)
 			nextQueue=t+.45
-			for _,u in users do
-				local root=rig(u)
-				if root and not u.round then
-					local msg=Progress.explore(u,root)
-					if msg then profile(u,msg) end
-				end
-			end
+
 		end
 		for _,r in rounds do update(r,t,dt) end
 	end)

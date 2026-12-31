@@ -1,3 +1,12 @@
+# 2026-12-31 | Lobby and browser corrections
+
+Replaced the unrelated dashboard tabs with a per-mode map browser. Map dioramas
+reuse actual placements without competing with the lobby for editable mesh memory.
+Changed district signs, outfit slots, level handling, invites and clean score keys.
+Preserved existing balances and inventory. Verified 29 foundation, 33 Relay, nine
+layouts, five simulated waves and solo clicks through to the Murder Mystery queue.
+Captured screens in review/corrections. Live saves, audio and multiplayer need retest.
+
 # 2026-12-30 | Moving courses, reactor zones and map previews
 
 R15 automated runs completed Halo Steps in 14.90s and Switchback in 23.12s.

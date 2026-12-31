@@ -15,8 +15,6 @@ local K=require(script.Parent.Kit)
 local Mix=require(script.Parent.Mix)
 local Dashboard=require(script.Parent.Dashboard)
 local Atelier=require(script.Parent.Atelier)
-local City=require(script.Parent.City)
-local Collection=require(RS.Shared.Collection)
 local box,pin=K.box,K.pin
 ink,cream,mint,pink,slate,gold=K.ink,K.white,K.mint,K.pink,K.line,K.gold
 local crew,offer,catalog,result={},nil,{},nil
@@ -32,7 +30,7 @@ local bar=box(gui,"Bar",15,10,320,54,ink)
 pin(bar,.5,1,0,-19)
 scale(bar)
 box(bar,"Go",6,6,104,42,mint,"PLAY   M",16,ink,function() toggle("all") end)
-local coins=box(bar,"Coins",217,7,94,40,nil,"–",16,gold,function() toggle("market") end)
+local coins=box(bar,"Coins",217,7,94,40,nil,"–",16,gold,function() toggle("locker") end)
 local level=box(bar,"Profile",116,6,100,42,K.deep,"LV 1",15,cream,function() toggle("locker") end)
 local hud=box(gui,"Race",0,0,370,64,ink)
 pin(hud,.5,0,0,9)
@@ -125,7 +123,8 @@ local function render(key,note,refresh)
 	bar.Visible=false
 	menu=key
 	if note then toast(note) end
-	if key=="catalog" and not refresh then send("catalog") end
+	if key=="market" then key="locker" menu=key end
+	if A[key] and not refresh then send("catalog") end
 	Dashboard.show(panel,key,profile,boards,crew,offer,catalog,render,send,base,result)
 	if K.motion and not refresh then
 		panel.Position=UDim2.new(.5,0,.5,17)
@@ -195,13 +194,12 @@ return function()
 	remote.OnClientEvent:Connect(function(cmd,a,b,c,d)
 		if cmd=="profile" then
 			profile,boards=a,b
-			coins.Text=a.coins.."  ◆"
+			coins.Text="Locker"
 			if not a.settings then return end
-			level.Text="LV "..Collection.level(a.xp)
+			level.Text="LV "..a.level
 			K.motion=a.settings.motion==1
 			K.contrast=a.settings.contrast==1
 			Mix.settings(a.settings)
-			City.refresh(a)
 			if menu then render(menu,nil,true) end
 			if c then toast(c) end
 		elseif cmd=="result" then
@@ -209,13 +207,13 @@ return function()
 			Mix.reward(a.title~="Round over")
 			render("result")
 		elseif cmd=="toast" then toast(a)
-		elseif cmd=="crew" then crew=a offer=nil if menu=="crew" then render(menu,nil,true) end
+		elseif cmd=="crew" then crew=a offer=nil if menu then render(menu,nil,true) end
 		elseif cmd=="offer" then
 			offer={id=a,kind=b,name=c}
-			toast(c.." sent a "..b.." request")
-			if menu=="crew" then render(menu,nil,true) end
-		elseif cmd=="charts" then Dashboard.scores=a Dashboard.source=b Dashboard.course=c render("charts")
-		elseif cmd=="catalog" then catalog=a if menu=="catalog" then render(menu,nil,true) end
+			toast(c.." invited you. Press M to join.")
+			if menu then render(menu,nil,true) end
+		elseif cmd=="charts" then Dashboard.scores=a Dashboard.source=b Dashboard.course=c if menu and A[menu] then render(menu,nil,true) end
+		elseif cmd=="catalog" then catalog=a if menu and A[menu] then render(menu,nil,true) end
 		elseif cmd=="design" and mode=="studio" and active then active=a Stage.rebuild(a) Atelier.update(a)
 		elseif cmd=="queue" then
 			queued=a
@@ -261,6 +259,28 @@ return function()
 		elseif key=="E" then send("pulse")
 		elseif key=="T" then send("revive") end
 	end)
+	local function invite(p)
+		if p==player then return end
+		local function attach(ch)
+			local root=ch:WaitForChild("HumanoidRootPart",10)
+			if not root then return end
+			local prompt=Instance.new("ProximityPrompt")
+			prompt.ActionText="Invite to play"
+			prompt.ObjectText=p.DisplayName
+			prompt.MaxActivationDistance=8
+			prompt.HoldDuration=.35
+			prompt.Triggered:Connect(function() if not active then send("invite",p.UserId) end end)
+			prompt.Parent=root
+			while root.Parent do
+				prompt.Enabled=not active and not queued and not menu and root.Position.X<900
+				task.wait(.4)
+			end
+		end
+		p.CharacterAdded:Connect(attach)
+		if p.Character then task.spawn(attach,p.Character) end
+	end
+	Players.PlayerAdded:Connect(invite)
+	for _,p in Players:GetPlayers() do invite(p) end
 	local last
 	while task.wait(.25) do
 		local root=player.Character and player.Character.PrimaryPart

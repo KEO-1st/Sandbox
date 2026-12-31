@@ -74,7 +74,7 @@ test.OnClientEvent:Connect(function(mode,ids)
 		remote:FireServer("invite",ids[2])
 	else remote:FireServer("join",mode,1,true) end
 end)
-repeat task.wait(.5) until player.PlayerGui:FindFirstChild("Skyburst") and player.PlayerGui.Skyburst.Bar.Coins.Text:find("0")
+repeat task.wait(.5) until player.PlayerGui:FindFirstChild("Skyburst") and player.PlayerGui.Skyburst.Bar.Coins.Text=="Locker"
 report("ready",true)
 ]=]
 local server=Instance.new("Script")

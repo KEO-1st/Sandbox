@@ -44,12 +44,8 @@ function P.release(p)
 	records[p]=nil
 end
 function P.award(data,key,amount,score,low)
-	local day=math.floor(os.time()/86400)
-	if data.day~=day then data.day=day data.quest=0 end
 	data.rounds+=1
-	data.quest+=1
-	if data.quest==3 then amount+=30 end
-	data.coins+=amount
+	amount=0
 	local best=data.records[key]
 	if score and (not best or (low and score<best) or (not low and score>best)) then data.records[key]=score end
 	return amount

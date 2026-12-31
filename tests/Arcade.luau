@@ -7,10 +7,10 @@ local function run()
 	local P=require(modules.Profiles)
 	local swarm=require(modules.Swarm)
 	local d={rounds=0,coins=0,day=0,records={}}
-	assert(P.award(d,"parkour1",20,11,true)==20)
-	assert(P.award(d,"parkour1",20,12,true)==20 and d.records.parkour1==11)
-	assert(P.award(d,"zombie_survival2",15,4)==45 and d.coins==85)
-	assert(P.award(d,"zombie_survival2",10,3)==10 and d.records.zombie_survival2==4)
+	assert(P.award(d,"parkour1",20,11,true)==0)
+	assert(P.award(d,"parkour1",20,12,true)==0 and d.records.parkour1==11)
+	assert(P.award(d,"zombie_survival2",15,4)==0 and d.coins==0)
+	assert(P.award(d,"zombie_survival2",10,3)==0 and d.records.zombie_survival2==4)
 	for _,mode in {"parkour","hide_seek","murder_mystery","zombie_survival"} do
 		for index=1,(if mode=="parkour" then 3 else 2) do
 			local spec={origin=Vector3.zero,mode=mode,map=index}
@@ -43,7 +43,7 @@ local function run()
 	assert(kinds.Husk and kinds.Guard and kinds.Frost and kinds.Titan)
 	swarm.step(r,r.intermission+.1,.05)
 	assert(r.wave==6 and not p.upgrade)
-	return "PASS 9 arena collision layouts, record direction, daily coins, waves 1-5, upgrade and cooldown"
+	return "PASS 9 arena collision layouts, record direction, no automatic rewards, waves 1-5, upgrade and cooldown"
 end
 local ok,result=pcall(run)
 modules:Destroy()

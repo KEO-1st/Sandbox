@@ -22,26 +22,30 @@ local function refresh(p)
 	local entries={}
 	dressed[p]=entries
 	if not ch then return end
-	for _,key in C.slots do
-		local id=p:GetAttribute("Fit_"..key)
-		if not id then continue end
-		local mount=if key=="crown" or key=="visor" then ch:FindFirstChild("Head") else ch:FindFirstChild("UpperTorso")
-		if not mount then continue end
-		local m
-		local offset=R(0,math.pi,0)
-		if key=="aura" then
-			m=Instance.new("Sparkles")
-			m.SparkleColor=Color3.fromHex(C[id][3])
-			m.Parent=mount
-		else
-			m=library[key]:Clone()
-			L.tint(m,id)
-			if key=="Comet" then offset=F(1.04,-.43,.47)*R(.8,0,.2) m:ScaleTo(.71)
-			elseif key=="Fin" then offset=F(-1,-.29,.7)*R(0,0,.64) m:ScaleTo(.64) end
-			m.Parent=ch
+	local id=p:GetAttribute("Fit_outfit")
+	if not id or not C[id] then return end
+	local function dress(name,key,offset)
+		local mount=ch:FindFirstChild(name)
+		if not mount then return end
+		local m=library[key]:Clone()
+		L.tint(m,id)
+		if key=="Sleeve" or key=="Leg" or key=="Boot" then
+			m:ScaleTo(math.clamp(mount.Size.X,.72,1.15))
 		end
-		m.Name="RelayWear"
+		m.Name="Outfit"
+		m:PivotTo(mount.CFrame*offset)
+		m.Parent=ch
 		table.insert(entries,{item=m,mount=mount,offset=offset})
+	end
+	dress("Head",if id==8 then "crown" else "visor",R(0,math.pi,0))
+	dress("UpperTorso","jacket",R(0,math.pi,0))
+	dress("LowerTorso","Belt",F())
+	for _,side in {"Left","Right"} do
+		for _,seg in {"Upper","Lower"} do
+			dress(side..seg.."Arm","Sleeve",F())
+			dress(side..seg.."Leg","Leg",F())
+		end
+		dress(side.."Foot","Boot",F())
 	end
 end
 local function track(p)
@@ -55,6 +59,19 @@ local function track(p)
 	p.CharacterAdded:Connect(update)
 	for _,slot in C.slots do p:GetAttributeChangedSignal("Fit_"..slot):Connect(function() refresh(p) end) end
 	task.spawn(update)
+end
+function L.build(model)
+	for _,v in {{"Sleeve",1.07,1.11,1.09},{"Leg",1.09,1.05,1.09},{"Boot",1.12,.56,1.43},{"Belt",2.09,.43,1.12}} do
+		model(v[1],function(g)
+			local name,w,h,d=table.unpack(v)
+			local boot=name=="Boot"
+			local f=F(0,0,if boot then -.12 else 0)
+			g:box(f,w,h,d,if name=="Leg" then "coal" else "white",.19)
+			g:box(f*F(0,-h*.36,0),w+.052,.14,d+.052,"ink",.12)
+			g:box(f*F(0,-h*.21,0),w+.06,.065,d+.06,"!white",.1)
+			g:box(f*F(0,.06,-d/2),w*.54,h*.31,.09,"slate",.06)
+		end)
+	end
 end
 function L.start(templates)
 	library=templates
